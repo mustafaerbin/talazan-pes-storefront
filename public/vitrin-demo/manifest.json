@@ -1,0 +1,258 @@
+{
+  "source": "OpenAI ImageGen, AI-generated for Talazan demo. Not actual product photography.",
+  "scope": "Development preview only",
+  "assets": [
+    {
+      "key": "hero-ayakkabi-kampanya",
+      "alt": "Traverten basamaklar üzerinde mavi ve krem spor ayakkabılar",
+      "png": {
+        "path": "premium-demo/hero-ayakkabi-kampanya.png",
+        "width": 1774,
+        "height": 887,
+        "format": "png",
+        "bytes": 2221075,
+        "sha256": "bacabc4161f7af6b3ae401fb395622a7c5ca1327c2a739a15bae28d35b2dce9b"
+      },
+      "webp": {
+        "path": "webp/hero-ayakkabi-kampanya.webp",
+        "width": 1774,
+        "height": 887,
+        "format": "webp",
+        "bytes": 146652,
+        "sha256": "6cab2e6230a5eb21f6ca7cc587eea1792e436c5542ae8e4556db7fce4efafa2f"
+      },
+      "prompt": "Professional, photoreal commercial photography for a cohesive premium outdoor shop. Detailed realistic materials, natural contrast, refined styling, real lens and soft shadow. Standalone full bleed photo, no poster, no letters, no labels, no brand logos, no brand emblems or symbols, no watermarks, no people, no interface, no borders. Use case: ads-marketing. Wide 2:1 horizontal premium sneaker campaign photograph. Pair of unbranded premium off-white and cobalt blue low-top running sneakers, cream mesh toe box, bone suede overlays, clean royal blue suede heel and side panels, white laces and chunky ivory running soles with small dark tread accents. Both shoes pointing left, at different heights, one rests on a pale sculptural travertine plinth, second on a higher stone step behind. Dynamic three-quarter view from slightly below shoe level. Group the sneakers entirely on RIGHT 55% in the middle height of frame with breathing room. Empty LEFT 45% smooth pale ice-blue studio wall and a soft diagonal cast shadow for future dark headline. No graphics of any kind."
+    },
+    {
+      "key": "hero-kamp-koleksiyon",
+      "alt": "Gün batımında göl kenarında araç içi kamp yatağı",
+      "png": {
+        "path": "premium-demo/hero-kamp-koleksiyon.png",
+        "width": 1881,
+        "height": 836,
+        "format": "png",
+        "bytes": 2601112,
+        "sha256": "31e32eacc1a3386780b27c461b9a272408cdb00fe0285254786ffb58b97aa0ea"
+      },
+      "webp": {
+        "path": "webp/hero-kamp-koleksiyon.webp",
+        "width": 1881,
+        "height": 836,
+        "format": "webp",
+        "bytes": 299082,
+        "sha256": "c1c4d12f004761cbf1f11f8f7697385bf661e28a97ea9fe7f6c8914a26f41c59"
+      },
+      "prompt": "Professional, photoreal commercial photography for a cohesive premium outdoor shop. Detailed realistic materials, natural contrast, refined styling, real lens and soft shadow. Standalone full bleed photo, no poster, no letters, no labels, no brand logos, no brand emblems or symbols, no watermarks, no people, no interface, no borders. Use case: photorealistic-natural. Extra-wide cinematic 2.25:1 editorial horizontal photograph of a deep olive green SUV with its rear liftgate fully open, rear seats folded flat, a thick sand-colored softly channel-quilted double camping mattress precisely fitted flat in its extended cargo space, two oatmeal pillows at its far end by the front seats. The open trunk faces viewer at slight angle in right third. Beautiful serene forest lakeside at golden hour with shimmering water, distant mountains and low warm sun shining through autumn trees, honey rim light on the quilt. Left half atmospheric dark trees and still lake in shadow as quiet negative space for future title. Premium travel editorial with natural film grain."
+    },
+    {
+      "key": "category-ayakkabi",
+      "alt": "Kayalıkta günlük spor ayakkabılar",
+      "png": {
+        "path": "premium-demo/category-ayakkabi.png",
+        "width": 1672,
+        "height": 941,
+        "format": "png",
+        "bytes": 2776026,
+        "sha256": "d9f39dc9d7c89d5db3cac62b7a7bde82378958cdb1e1b00363ea3035be83bc3d"
+      },
+      "webp": {
+        "path": "webp/category-ayakkabi.webp",
+        "width": 1672,
+        "height": 941,
+        "format": "webp",
+        "bytes": 286508,
+        "sha256": "69a9d4066ea12465c9833be4c6dd5fca6e56be13e7b129acc4502ca6d6cf6081"
+      },
+      "prompt": "Professional, photoreal commercial photography for a cohesive premium outdoor shop. Detailed realistic materials, natural contrast, refined styling, real lens and soft shadow. Standalone full bleed photo, no poster, no letters, no labels, no brand logos, no brand emblems or symbols, no watermarks, no people, no interface, no borders. Use case: photorealistic-natural. Asset: wide 16:9 lifestyle category photograph. Important objects centered in the middle band, readable in a 2.7:1 wide crop as well as center square. Keep corners clear. A pair of unbranded premium off-white and cobalt blue low-top running sneakers, cream mesh toe box, bone suede overlays, clean royal blue suede heel and side panels, white laces and chunky ivory running soles with small dark tread accents on a rugged limestone outcrop in warm alpine sunset light, pine trees and sunlit mountains softly blurred behind. Emphasize the silhouette of the sneakers and precise stitching."
+    },
+    {
+      "key": "category-terlik",
+      "alt": "Havuz kenarında bej terlikler",
+      "png": {
+        "path": "premium-demo/category-terlik.png",
+        "width": 1672,
+        "height": 941,
+        "format": "png",
+        "bytes": 2578351,
+        "sha256": "7b575f3a5b54692edd2b1d83e874172085c3c18a569095cd2f8a44e6416d402c"
+      },
+      "webp": {
+        "path": "webp/category-terlik.webp",
+        "width": 1672,
+        "height": 941,
+        "format": "webp",
+        "bytes": 219464,
+        "sha256": "ba7bc0a50125216219b9cda613136c2406a427dae45b425f50044a70552ec1e7"
+      },
+      "prompt": "Professional, photoreal commercial photography for a cohesive premium outdoor shop. Detailed realistic materials, natural contrast, refined styling, real lens and soft shadow. Standalone full bleed photo, no poster, no letters, no labels, no brand logos, no brand emblems or symbols, no watermarks, no people, no interface, no borders. Use case: photorealistic-natural. Asset: wide 16:9 lifestyle category photograph. Important objects centered in the middle band, readable in a 2.7:1 wide crop as well as center square. Keep corners clear. one matched pair of elegant sand beige one-piece foam pool slides with a wide gently ribbed single strap across each slide and contoured cushioned footbeds, arranged at a slight angle on a sunlit pale limestone pool edge beside sparkling turquoise rippling water. Diagonal olive branch shadows. Mediterranean summer."
+    },
+    {
+      "key": "category-arac-yatak",
+      "alt": "Açık bagajda iki kişilik kamp yatağı",
+      "png": {
+        "path": "premium-demo/category-arac-yatak.png",
+        "width": 1672,
+        "height": 941,
+        "format": "png",
+        "bytes": 2603016,
+        "sha256": "6c46e016454d4ef259e27dd73cd115a28381cb3c2e47663ef58750acf5373b4c"
+      },
+      "webp": {
+        "path": "webp/category-arac-yatak.webp",
+        "width": 1672,
+        "height": 941,
+        "format": "webp",
+        "bytes": 260334,
+        "sha256": "f84d0a698995506d9f8556fca42e085bc075ff8127115e4cc57068d7b29fb62c"
+      },
+      "prompt": "Professional, photoreal commercial photography for a cohesive premium outdoor shop. Detailed realistic materials, natural contrast, refined styling, real lens and soft shadow. Standalone full bleed photo, no poster, no letters, no labels, no brand logos, no brand emblems or symbols, no watermarks, no people, no interface, no borders. Use case: photorealistic-natural. Asset: wide 16:9 lifestyle category photograph. Important objects centered in the middle band, readable in a 2.7:1 wide crop as well as center square. Keep corners clear. Rear view of a deep olive green SUV with its rear liftgate fully open, rear seats folded flat, a thick sand-colored softly channel-quilted double camping mattress precisely fitted flat in its extended cargo space, two oatmeal pillows at its far end by the front seats parked by a lake in a pine forest at sunset. The mattress is the hero subject, not the vehicle. Look into the vehicle through the rear hatch from waist height, with visible soft sunlit quilting and trees around. The bed takes up the middle of the image."
+    },
+    {
+      "key": "category-oto-bakim",
+      "alt": "Araç kaputu üzerinde oto bakım seti",
+      "png": {
+        "path": "premium-demo/category-oto-bakim.png",
+        "width": 1672,
+        "height": 941,
+        "format": "png",
+        "bytes": 2539832,
+        "sha256": "e934ad26743fbe85886ae227b8a793342b1fa445cc7328efbad34a20b5046227"
+      },
+      "webp": {
+        "path": "webp/category-oto-bakim.webp",
+        "width": 1672,
+        "height": 941,
+        "format": "webp",
+        "bytes": 242436,
+        "sha256": "45ccf00168557998816fbb5e2c295cbbbc393f7729002b0eb5bb294023cb98f2"
+      },
+      "prompt": "Professional, photoreal commercial photography for a cohesive premium outdoor shop. Detailed realistic materials, natural contrast, refined styling, real lens and soft shadow. Standalone full bleed photo, no poster, no letters, no labels, no brand logos, no brand emblems or symbols, no watermarks, no people, no interface, no borders. Use case: photorealistic-natural. Asset: wide 16:9 lifestyle category photograph. Important objects centered in the middle band, readable in a 2.7:1 wide crop as well as center square. Keep corners clear. premium car detailing kit with one matte navy trigger spray bottle, one smaller royal blue capped wash bottle, one short black twist cap bottle, folded mustard yellow and charcoal microfiber cloths, a round applicator pad. All packaging completely plain, unlettered. On the wet hood of a dark blue car outdoors, a precise reflection from the windshield, sunlit greenery blurred behind, water beads, low-angle morning light. Ensure all tools stay grouped centrally."
+    },
+    {
+      "key": "product-spor-ayakkabi",
+      "alt": "Mavi ve krem günlük spor ayakkabı",
+      "png": {
+        "path": "premium-demo/product-spor-ayakkabi.png",
+        "width": 1254,
+        "height": 1254,
+        "format": "png",
+        "bytes": 2434799,
+        "sha256": "728812a3fe9505fb36dbd6145e1189012754194fd7c791eef0153f83f233f8c8"
+      },
+      "webp": {
+        "path": "webp/product-spor-ayakkabi.webp",
+        "width": 1254,
+        "height": 1254,
+        "format": "webp",
+        "bytes": 180920,
+        "sha256": "4417c1c559224ab7db15b9d865f071d4325b401dacf251f5b7377b19d798579b"
+      },
+      "prompt": "Professional, photoreal commercial photography for a cohesive premium outdoor shop. Detailed realistic materials, natural contrast, refined styling, real lens and soft shadow. Standalone full bleed photo, no poster, no letters, no labels, no brand logos, no brand emblems or symbols, no watermarks, no people, no interface, no borders. Use case: product-mockup. Asset: square 1:1 premium store product photograph. Balanced centered composition, whole product(s) grouped in middle 72% of frame, clean margin for portrait crop and generous headroom, subtle cool neutral stone floor, pale warm-gray background, diffused side lighting. A pair of unbranded premium off-white and cobalt blue low-top running sneakers, cream mesh toe box, bone suede overlays, clean royal blue suede heel and side panels, white laces and chunky ivory running soles with small dark tread accents. Both shoes pointing to front left. Clean premium three-quarter side view, staggered closely together."
+    },
+    {
+      "key": "product-konfor-terlik",
+      "alt": "Bej konfor terliği",
+      "png": {
+        "path": "premium-demo/product-konfor-terlik.png",
+        "width": 1254,
+        "height": 1254,
+        "format": "png",
+        "bytes": 2587853,
+        "sha256": "c73eef57fe5b542a86d0aec4620f5413f49ba4a75b2bdf114417fde10b90620e"
+      },
+      "webp": {
+        "path": "webp/product-konfor-terlik.webp",
+        "width": 1254,
+        "height": 1254,
+        "format": "webp",
+        "bytes": 190130,
+        "sha256": "9ea1d83bf1945505cbae875eeed091496cb31826b01aabc39b624eabe7cf3ce7"
+      },
+      "prompt": "Professional, photoreal commercial photography for a cohesive premium outdoor shop. Detailed realistic materials, natural contrast, refined styling, real lens and soft shadow. Standalone full bleed photo, no poster, no letters, no labels, no brand logos, no brand emblems or symbols, no watermarks, no people, no interface, no borders. Use case: product-mockup. Asset: square 1:1 premium store product photograph. Balanced centered composition, whole product(s) grouped in middle 72% of frame, clean margin for portrait crop and generous headroom, subtle cool neutral stone floor, pale warm-gray background, diffused side lighting. one matched pair of elegant sand beige one-piece foam pool slides with a wide gently ribbed single strap across each slide and contoured cushioned footbeds. Both placed side by side in a calm diagonal composition seen from a slightly elevated three-quarter view, toes facing lower left, soft light sculpting the texture."
+    },
+    {
+      "key": "product-arac-kamp-yatagi",
+      "alt": "Araç içine yerleştirilmiş bej kamp yatağı",
+      "png": {
+        "path": "premium-demo/product-arac-kamp-yatagi.png",
+        "width": 1254,
+        "height": 1254,
+        "format": "png",
+        "bytes": 2632498,
+        "sha256": "a1ae4cb4f7a017f52763b8f383fb97517251700f3e949e330ee21f6f268ea203"
+      },
+      "webp": {
+        "path": "webp/product-arac-kamp-yatagi.webp",
+        "width": 1254,
+        "height": 1254,
+        "format": "webp",
+        "bytes": 224722,
+        "sha256": "30f4d708f7b72b51d475424d04db8e50fdafb9ae280ed177548bb7e545f7785d"
+      },
+      "prompt": "Professional, photoreal commercial photography for a cohesive premium outdoor shop. Detailed realistic materials, natural contrast, refined styling, real lens and soft shadow. Standalone full bleed photo, no poster, no letters, no labels, no brand logos, no brand emblems or symbols, no watermarks, no people, no interface, no borders. Use case: product-mockup. Square 1:1 product photo of an SUV camping mattress, showing it installed, clear rear view directly into a deep olive green SUV with its rear liftgate fully open, rear seats folded flat, a thick sand-colored softly channel-quilted double camping mattress precisely fitted flat in its extended cargo space, two oatmeal pillows at its far end by the front seats. Crop tightly around the trunk opening leaving a dark frame of the vehicle interior. Mattress is large, unobstructed and centered. Soft daylight, a small glimpse of green woods through the side windows. Sharp detail and smooth warm beige quilting. No extra gear, no decorative props."
+    },
+    {
+      "key": "product-oto-bakim-seti",
+      "alt": "Üç şişe, mikrofiber bezler ve sünger içeren oto bakım seti",
+      "png": {
+        "path": "premium-demo/product-oto-bakim-seti.png",
+        "width": 1254,
+        "height": 1254,
+        "format": "png",
+        "bytes": 2274881,
+        "sha256": "3aa38e0a39211ba7cfd0e78a7794de2ea7e64850e7ec5b105f84a409f53bf1e3"
+      },
+      "webp": {
+        "path": "webp/product-oto-bakim-seti.webp",
+        "width": 1254,
+        "height": 1254,
+        "format": "webp",
+        "bytes": 155130,
+        "sha256": "9ed050ce4c92f0f63757bc8605d96011b166bbbf4f544d6c533452b1d13dd7ab"
+      },
+      "prompt": "Professional, photoreal commercial photography for a cohesive premium outdoor shop. Detailed realistic materials, natural contrast, refined styling, real lens and soft shadow. Standalone full bleed photo, no poster, no letters, no labels, no brand logos, no brand emblems or symbols, no watermarks, no people, no interface, no borders. Use case: product-mockup. Asset: square 1:1 premium store product photograph. Balanced centered composition, whole product(s) grouped in middle 72% of frame, clean margin for portrait crop and generous headroom, subtle cool neutral stone floor, pale warm-gray background, diffused side lighting. premium car detailing kit with one matte navy trigger spray bottle, one smaller royal blue capped wash bottle, one short black twist cap bottle, folded mustard yellow and charcoal microfiber cloths, a round applicator pad. All packaging completely plain, unlettered. Studio still life, elegant triangular composition, bottles upright. Show fabric texture, soft highlights, gentle shadows. Nothing else."
+    },
+    {
+      "key": "banner-konfor-her-yerde",
+      "alt": "Göl kenarında araçla konaklama",
+      "png": {
+        "path": "premium-demo/banner-konfor-her-yerde.png",
+        "width": 2172,
+        "height": 724,
+        "format": "png",
+        "bytes": 2256125,
+        "sha256": "5b0ff6ed80c947b0ba6c504e95b777f0179e281bc3db57d5bf062c93f9ea407f"
+      },
+      "webp": {
+        "path": "webp/banner-konfor-her-yerde.webp",
+        "width": 2172,
+        "height": 724,
+        "format": "webp",
+        "bytes": 202036,
+        "sha256": "a6f276ea363133079a57448f5a57157c3323486ae653d413a19cef447485028e"
+      },
+      "prompt": "Professional, photoreal commercial photography for a cohesive premium outdoor shop. Detailed realistic materials, natural contrast, refined styling, real lens and soft shadow. Standalone full bleed photo, no poster, no letters, no labels, no brand logos, no brand emblems or symbols, no watermarks, no people, no interface, no borders. Use case: ads-marketing. Asset: ultra-wide 3:1 panoramic advertising photograph with very wide framing. Keep all subject matter on RIGHT side of the composition within the central horizontal band. Left 45% naturally shadowy empty scenery for an overlay to be added later. A tranquil pine-shaded lakeside campsite in the mountains at warm sunset. Rear three-quarter view looking into a deep olive green SUV with its rear liftgate fully open, rear seats folded flat, a thick sand-colored softly channel-quilted double camping mattress precisely fitted flat in its extended cargo space, two oatmeal pillows at its far end by the front seats. On the right the bed catches sunlight while left opens out onto a lake and layers of wooded mountains in deep muted slate. A small folded plaid throw at the edge of the bed. No text."
+    },
+    {
+      "key": "banner-oto-bakim",
+      "alt": "Mikrofiber bezler ve araç bakım ürünleri",
+      "png": {
+        "path": "premium-demo/banner-oto-bakim.png",
+        "width": 2172,
+        "height": 724,
+        "format": "png",
+        "bytes": 2097328,
+        "sha256": "f511c4568103c12370cfa4be5d4476ec8ffd68f9a4397ff78cea6a51ed74d80f"
+      },
+      "webp": {
+        "path": "webp/banner-oto-bakim.webp",
+        "width": 2172,
+        "height": 724,
+        "format": "webp",
+        "bytes": 150504,
+        "sha256": "d12f9904b52c1f7ef5db1f7ae5ade90b1ee107bc65d30661da6b88290553e45d"
+      },
+      "prompt": "Professional, photoreal commercial photography for a cohesive premium outdoor shop. Detailed realistic materials, natural contrast, refined styling, real lens and soft shadow. Standalone full bleed photo, no poster, no letters, no labels, no brand logos, no brand emblems or symbols, no watermarks, no people, no interface, no borders. Use case: ads-marketing. Asset: ultra-wide 3:1 panoramic advertising photograph with very wide framing. Keep all subject matter on RIGHT side of the composition within the central horizontal band. Left 45% naturally shadowy empty scenery for an overlay to be added later. premium car detailing kit with one matte navy trigger spray bottle, one smaller royal blue capped wash bottle, one short black twist cap bottle, folded mustard yellow and charcoal microfiber cloths, a round applicator pad. All packaging completely plain, unlettered. Arranged on the right side of the glossy hood of a dark graphite car that has just been washed. Rich reflections of trees, beads of water, light catching the yellow cloth. Shadowy empty left side fades gently to charcoal blue. Premium outdoor photography in warm late afternoon light."
+    }
+  ]
+}

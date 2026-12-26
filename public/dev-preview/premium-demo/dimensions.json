@@ -1,0 +1,62 @@
+{
+  "banner-konfor-her-yerde": {
+    "width": 1600,
+    "height": 640
+  },
+  "banner-oto-bakim": {
+    "width": 1600,
+    "height": 450
+  },
+  "category-arac-yatak": {
+    "width": 1200,
+    "height": 800
+  },
+  "category-ayakkabi": {
+    "width": 1200,
+    "height": 800
+  },
+  "category-oto-bakim": {
+    "width": 1200,
+    "height": 800
+  },
+  "category-terlik": {
+    "width": 1200,
+    "height": 800
+  },
+  "faq-mega-market": {
+    "width": 800,
+    "height": 700
+  },
+  "faq-sidebar": {
+    "width": 800,
+    "height": 700
+  },
+  "faq-studio": {
+    "width": 800,
+    "height": 700
+  },
+  "hero-ayakkabi-kampanya": {
+    "width": 1600,
+    "height": 700
+  },
+  "hero-kamp-koleksiyon": {
+    "width": 1800,
+    "height": 900
+  },
+  "product-arac-kamp-yatagi": {
+    "width": 1200,
+    "height": 800
+  },
+  "product-konfor-terlik": {
+    "width": 1200,
+    "height": 800
+  },
+  "product-oto-bakim-seti": {
+    "width": 1200,
+    "height": 800
+  },
+  "product-spor-ayakkabi": {
+    "width": 1200,
+    "height": 800
+  }
+}

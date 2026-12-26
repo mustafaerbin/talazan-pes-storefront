@@ -1,0 +1,144 @@
+{
+  "scope": "development-preview-only",
+  "note": "Gerçek mağaza kaydına yazılmaz. Bunlar fotoğraf DEĞİL; anlamsal olarak doğru özgün illüstrasyonlardır (görsel üretim aracı kullanılamadığı için). Fotoğrafik kabul PARTIAL.",
+  "removedAssets": [
+    "Önceki Unsplash türevi fotoğraflar (anlamsal uyumsuz: terlik=kadın portresi, araç yatağı=siyah doku, ayakkabıda görünür marka logosu) kaldırıldı."
+  ],
+  "assets": [
+    {
+      "file": "product-spor-ayakkabi.png",
+      "use": "product",
+      "visualSubject": "Lacivert-beyaz günlük spor ayakkabı (yan 3/4 çizim)",
+      "width": 1200,
+      "height": 800,
+      "source": "Özgün vektör çizim — scripts/generate-premium-demo-assets.py + scripts/render-premium-demo-assets.mjs",
+      "authorization": "Projede üretilmiş özgün eser; üçüncü taraf fotoğraf/logo/marka içermez"
+    },
+    {
+      "file": "product-konfor-terlik.png",
+      "use": "product",
+      "visualSubject": "İki çift plaj/ev terliği (yan görünüm, teal ve turuncu bantlı)",
+      "width": 1200,
+      "height": 800,
+      "source": "Özgün vektör çizim — scripts/generate-premium-demo-assets.py + scripts/render-premium-demo-assets.mjs",
+      "authorization": "Projede üretilmiş özgün eser; üçüncü taraf fotoğraf/logo/marka içermez"
+    },
+    {
+      "file": "product-arac-kamp-yatagi.png",
+      "use": "product",
+      "visualSubject": "Dağ ve çam manzarasında, arka bölmesinde yatak görünen kamp aracı",
+      "width": 1200,
+      "height": 800,
+      "source": "Özgün vektör çizim — scripts/generate-premium-demo-assets.py + scripts/render-premium-demo-assets.mjs",
+      "authorization": "Projede üretilmiş özgün eser; üçüncü taraf fotoğraf/logo/marka içermez"
+    },
+    {
+      "file": "product-oto-bakim-seti.png",
+      "use": "product",
+      "visualSubject": "Havlu yığını, sprey, köpük şişesi ve sünger — oto bakım seti",
+      "width": 1200,
+      "height": 800,
+      "source": "Özgün vektör çizim — scripts/generate-premium-demo-assets.py + scripts/render-premium-demo-assets.mjs",
+      "authorization": "Projede üretilmiş özgün eser; üçüncü taraf fotoğraf/logo/marka içermez"
+    },
+    {
+      "file": "category-ayakkabi.png",
+      "use": "category-cover:Ayakkabı",
+      "visualSubject": "Beyaz spor ayakkabı, turuncu vurgu, petrol yeşili zemin",
+      "width": 1200,
+      "height": 800,
+      "source": "Özgün vektör çizim — scripts/generate-premium-demo-assets.py + scripts/render-premium-demo-assets.mjs",
+      "authorization": "Projede üretilmiş özgün eser; üçüncü taraf fotoğraf/logo/marka içermez"
+    },
+    {
+      "file": "category-terlik.png",
+      "use": "category-cover:Terlik",
+      "visualSubject": "Plaj/ev terlikleri, turuncu zemin",
+      "width": 1200,
+      "height": 800,
+      "source": "Özgün vektör çizim — scripts/generate-premium-demo-assets.py + scripts/render-premium-demo-assets.mjs",
+      "authorization": "Projede üretilmiş özgün eser; üçüncü taraf fotoğraf/logo/marka içermez"
+    },
+    {
+      "file": "category-arac-yatak.png",
+      "use": "category-cover:Araç İçi Yatak",
+      "visualSubject": "Dağ manzarasında kamp aracı, içinde yatak",
+      "width": 1200,
+      "height": 800,
+      "source": "Özgün vektör çizim — scripts/generate-premium-demo-assets.py + scripts/render-premium-demo-assets.mjs",
+      "authorization": "Projede üretilmiş özgün eser; üçüncü taraf fotoğraf/logo/marka içermez"
+    },
+    {
+      "file": "category-oto-bakim.png",
+      "use": "category-cover:Oto Bakım",
+      "visualSubject": "Oto bakım seti, mavi zemin",
+      "width": 1200,
+      "height": 800,
+      "source": "Özgün vektör çizim — scripts/generate-premium-demo-assets.py + scripts/render-premium-demo-assets.mjs",
+      "authorization": "Projede üretilmiş özgün eser; üçüncü taraf fotoğraf/logo/marka içermez"
+    },
+    {
+      "file": "hero-ayakkabi-kampanya.png",
+      "use": "hero:mega-market",
+      "visualSubject": "Açık mavi zeminde spor ayakkabı, sol tarafı metin için boş",
+      "width": 1600,
+      "height": 700,
+      "source": "Özgün vektör çizim — scripts/generate-premium-demo-assets.py + scripts/render-premium-demo-assets.mjs",
+      "authorization": "Projede üretilmiş özgün eser; üçüncü taraf fotoğraf/logo/marka içermez"
+    },
+    {
+      "file": "hero-kamp-koleksiyon.png",
+      "use": "hero:studio",
+      "visualSubject": "Gün batımı dağ manzarasında turuncu kamp aracı",
+      "width": 1800,
+      "height": 900,
+      "source": "Özgün vektör çizim — scripts/generate-premium-demo-assets.py + scripts/render-premium-demo-assets.mjs",
+      "authorization": "Projede üretilmiş özgün eser; üçüncü taraf fotoğraf/logo/marka içermez"
+    },
+    {
+      "file": "banner-konfor-her-yerde.png",
+      "use": "banner:wide",
+      "visualSubject": "Yolda ilerleyen kamp aracı, alacakaranlık",
+      "width": 1600,
+      "height": 640,
+      "source": "Özgün vektör çizim — scripts/generate-premium-demo-assets.py + scripts/render-premium-demo-assets.mjs",
+      "authorization": "Projede üretilmiş özgün eser; üçüncü taraf fotoğraf/logo/marka içermez"
+    },
+    {
+      "file": "banner-oto-bakim.png",
+      "use": "banner:slim",
+      "visualSubject": "Koyu lacivert zeminde oto bakım seti, sol tarafı metin için boş",
+      "width": 1600,
+      "height": 450,
+      "source": "Özgün vektör çizim — scripts/generate-premium-demo-assets.py + scripts/render-premium-demo-assets.mjs",
+      "authorization": "Projede üretilmiş özgün eser; üçüncü taraf fotoğraf/logo/marka içermez"
+    },
+    {
+      "file": "illustrations/faq-mega-market.svg",
+      "use": "faq-fallback",
+      "visualSubject": "Mavi-beyaz soru/konuşma balonları",
+      "width": 800,
+      "height": 700,
+      "source": "Özgün SVG",
+      "authorization": "Özgün eser"
+    },
+    {
+      "file": "illustrations/faq-studio.svg",
+      "use": "faq-fallback",
+      "visualSubject": "Sıcak doğal tonlu konuşma balonu ve organik form",
+      "width": 800,
+      "height": 700,
+      "source": "Özgün SVG",
+      "authorization": "Özgün eser"
+    },
+    {
+      "file": "illustrations/faq-sidebar.svg",
+      "use": "faq-fallback",
+      "visualSubject": "Turuncu-kum rengi soru/konuşma balonları",
+      "width": 800,
+      "height": 700,
+      "source": "Özgün SVG",
+      "authorization": "Özgün eser"
+    }
+  ]
+}
