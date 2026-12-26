@@ -71,7 +71,7 @@ jobs:
               -v /etc/timezone:/etc/timezone:ro \
               --network root_my_network \
               -p 3000:3000 \
-              -e API_INTERNAL_URL=${{ secrets.API_INTERNAL_URL || 'http://talazan-pes-server:8080/api' }} \
-              -e NEXT_PUBLIC_HOME_BUILDER_PARENT_ORIGINS=${{ secrets.NEXT_PUBLIC_HOME_BUILDER_PARENT_ORIGINS || 'https://pes.talazan.com.tr https://ramazonsoft.com.tr https://www.ramazonsoft.com.tr' }} \
-              -e HOME_BUILDER_FRAME_ANCESTORS=${{ secrets.HOME_BUILDER_FRAME_ANCESTORS || 'https://pes.talazan.com.tr https://ramazonsoft.com.tr https://www.ramazonsoft.com.tr' }} \
+              -e "API_INTERNAL_URL=${{ secrets.API_INTERNAL_URL || 'http://talazan-pes-server:8080/api' }}" \
+              -e "NEXT_PUBLIC_HOME_BUILDER_PARENT_ORIGINS=${{ secrets.NEXT_PUBLIC_HOME_BUILDER_PARENT_ORIGINS || 'https://pes.talazan.com.tr https://ramazonsoft.com.tr https://www.ramazonsoft.com.tr' }}" \
+              -e "HOME_BUILDER_FRAME_ANCESTORS=${{ secrets.HOME_BUILDER_FRAME_ANCESTORS || 'https://pes.talazan.com.tr https://ramazonsoft.com.tr https://www.ramazonsoft.com.tr' }}" \
               ghcr.io/${{ secrets.GHCR_USERNAME }}/talazan-storefront:${{ steps.vars.outputs.sha_short }}
