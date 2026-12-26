@@ -51,9 +51,11 @@ export function FaqAccordion({ content }: { content?: string }) {
           className="overflow-hidden rounded-xl border border-border/60"
         >
           <Accordion.Header>
-            <Accordion.Trigger className="group flex w-full items-center justify-between px-5 py-4 text-left font-medium hover:bg-muted/50">
-              {item.soru}
-              <ChevronDown className="size-4 shrink-0 transition-transform group-data-[state=open]:rotate-180" />
+            <Accordion.Trigger
+              className="group flex min-h-11 w-full items-center justify-between gap-3 px-5 py-4 text-left text-sm font-medium hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            >
+              <span className="text-pretty">{item.soru}</span>
+              <ChevronDown className="size-4 shrink-0 transition-transform group-data-[state=open]:rotate-180" aria-hidden />
             </Accordion.Trigger>
           </Accordion.Header>
           <Accordion.Content className="overflow-hidden data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down">

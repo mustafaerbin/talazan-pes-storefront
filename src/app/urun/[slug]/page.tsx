@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { StoreLayoutShell } from "@/components/layout/store-layout-shell";
+import { CatalogPageFrame } from "@/components/layout/catalog-page-frame";
 import { ProductDetailView } from "@/modules/catalog/product-detail";
 import { getRequestSiteUrl, resolveFirmaId } from "@/lib/tenant";
 import { getProductBySlug, getStoreConfig } from "@/modules/store/store.server";
@@ -69,7 +70,9 @@ export default async function ProductPage({
   return (
     <StoreLayoutShell>
       <JsonLd data={await buildProductJsonLd(product, siteUrl)} />
-      <ProductDetailView product={product} related={related} />
+      <CatalogPageFrame>
+        <ProductDetailView product={product} related={related} />
+      </CatalogPageFrame>
     </StoreLayoutShell>
   );
 }

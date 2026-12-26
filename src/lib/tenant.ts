@@ -1,9 +1,13 @@
 import { headers } from "next/headers";
 import { getInternalApiBase, isLocalHost, TENANT_FIRMA_HEADER } from "@/lib/tenant-api";
+import { isIsolatedStorefrontRoute } from "@/lib/isolated-route";
 
 export { TENANT_FIRMA_HEADER, getInternalApiBase, isLocalHost };
 
 export async function resolveFirmaId(): Promise<number> {
+  if (await isIsolatedStorefrontRoute()) {
+    return 0;
+  }
   const h = await headers();
   const fromHeader = h.get(TENANT_FIRMA_HEADER);
   if (fromHeader && !Number.isNaN(Number(fromHeader))) {

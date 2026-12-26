@@ -1,7 +1,8 @@
 import { StoreLayoutShell } from "@/components/layout/store-layout-shell";
 import { Breadcrumbs } from "@/components/layout/breadcrumbs";
-import { ContentPage } from "@/modules/content/content-page";
+import { AboutPageView } from "@/modules/content/about-page-view";
 import { LABELS, PAGE_SLUGS, ROUTES } from "@/config/constants";
+import { resolveAboutLayout } from "@/lib/about-page-layout";
 import { getRequestSiteUrl, resolveFirmaId } from "@/lib/tenant";
 import { getStoreConfig } from "@/modules/store/store.server";
 import { storeService } from "@/services/store.service";
@@ -36,23 +37,16 @@ export default async function AboutPage() {
     getPageOrNull(firmaId, PAGE_SLUGS.about),
   ]);
   const siteUrl = await getRequestSiteUrl();
+  const layout = resolveAboutLayout(page?.duzen);
 
   return (
-    <StoreLayoutShell>
+    <StoreLayoutShell fullWidth={layout === "COVER_BANNER"}>
       {page && config && <JsonLd data={await buildWebPageJsonLd(page, config, siteUrl)} />}
-      <div className="mx-auto max-w-4xl space-y-6">
-        <Breadcrumbs items={[{ label: LABELS.about }]} />
-        {page ? (
-          <ContentPage page={page} />
-        ) : (
-          <article className="space-y-4">
-            <h1 className="text-3xl font-bold">{LABELS.about}</h1>
-            <p className="leading-relaxed text-muted-foreground">
-              Premium kalite ürünler sunan online mağazamıza hoş geldiniz. Müşteri memnuniyetini
-              ön planda tutarak güvenli alışveriş deneyimi sağlıyoruz.
-            </p>
-          </article>
-        )}
+      <div className={layout === "COVER_BANNER" ? "space-y-6" : "mx-auto max-w-5xl space-y-6"}>
+        <div className={layout === "COVER_BANNER" ? "container mx-auto px-4 pt-6" : undefined}>
+          <Breadcrumbs items={[{ label: LABELS.about }]} />
+        </div>
+        <AboutPageView page={page} unpublished={!page} />
       </div>
     </StoreLayoutShell>
   );

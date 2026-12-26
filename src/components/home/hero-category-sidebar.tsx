@@ -5,6 +5,7 @@ import { useState } from "react";
 import { ChevronRight } from "lucide-react";
 import { getCategoryIcon } from "@/lib/category-icons";
 import { ROUTES } from "@/config/constants";
+import { useStorefrontHref } from "@/lib/theme-demo/theme-demo-navigation";
 import type { FirmaKategoriDto } from "@/types/api";
 
 interface HeroCategorySidebarProps {
@@ -48,6 +49,8 @@ function CategoryRow({
     </>
   );
 
+  const categoryHref = useStorefrontHref(ROUTES.category(category.slug ?? String(category.id)));
+
   if (onToggle) {
     return (
       <button type="button" className={className} aria-expanded={expanded} onClick={onToggle}>
@@ -57,7 +60,7 @@ function CategoryRow({
   }
 
   return (
-    <Link href={ROUTES.category(category.slug ?? String(category.id))} className={className}>
+    <Link href={categoryHref.href} prefetch={categoryHref.prefetch} className={className}>
       {content}
     </Link>
   );

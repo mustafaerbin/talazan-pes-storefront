@@ -1,10 +1,10 @@
-import { Suspense } from "react";
-import { SiteHeader } from "@/components/layout/site-header";
-import { SiteFooter } from "@/components/layout/site-footer";
 import { WhatsAppFab } from "@/components/layout/whatsapp-fab";
+import { StorefrontChrome } from "@/components/layout/storefront-chrome";
+import { ThemeCssInjector } from "@/components/theme/theme-css-injector";
 import { StoreThemeProvider } from "@/themes/provider";
 import { getStoreCategories, getStoreConfig } from "@/modules/store/store.server";
 import { resolveFirmaId } from "@/lib/tenant";
+import { readVitrinPreview } from "@/lib/vitrin-preview.server";
 import type { FirmaKategoriDto } from "@/types/api";
 
 interface StoreLayoutShellProps {
@@ -26,7 +26,7 @@ export async function StoreLayoutShell({
   } catch {
     config = {
       firmaId,
-      firmaIsim: "Talazan Mağaza",
+      firmaIsim: "Mağaza",
       aktifTemaKodu: "modern",
     };
   }
@@ -36,25 +36,32 @@ export async function StoreLayoutShell({
       ? categoriesProp
       : await getStoreCategories(firmaId).catch(() => []);
 
+  const preview = await readVitrinPreview();
+  const themeCode = preview.themeCode ?? config.aktifTemaKodu ?? config.ayarlar?.aktifTemaKodu;
+  const sidebarNav = themeCode === "sidebar";
+  const brandColors = {
+    primaryColor: preview.primary ?? config.ayarlar?.primaryColor,
+    secondaryColor: preview.secondary ?? config.ayarlar?.secondaryColor,
+    accentColor: preview.accent ?? config.ayarlar?.accentColor,
+  };
+
   return (
-    <StoreThemeProvider
-      initialThemeCode={config.aktifTemaKodu ?? config.ayarlar?.aktifTemaKodu}
-      brandColors={{
-        primaryColor: config.ayarlar?.primaryColor,
-        secondaryColor: config.ayarlar?.secondaryColor,
-        accentColor: config.ayarlar?.accentColor,
-      }}
-    >
-      <div className="flex min-h-screen flex-col">
-        <Suspense fallback={<div className="h-28 border-b border-border bg-card" />}>
-          <SiteHeader config={config} categories={categories} />
-        </Suspense>
-        <main className={fullWidth ? "flex-1" : "container mx-auto flex-1 px-4 py-8"}>
+    <>
+      <ThemeCssInjector themeCode={themeCode} brandColors={brandColors} />
+      <StoreThemeProvider initialThemeCode={themeCode} brandColors={brandColors}>
+        <StorefrontChrome
+          config={config}
+          categories={categories}
+          mainClassName={
+            fullWidth || sidebarNav
+              ? "min-w-0 flex-1"
+              : "container mx-auto min-w-0 flex-1 px-4 py-8"
+          }
+        >
           {children}
-        </main>
-        <SiteFooter config={config} />
+        </StorefrontChrome>
         <WhatsAppFab phone={config.ayarlar?.whatsappNo} storeName={config.firmaIsim} />
-      </div>
-    </StoreThemeProvider>
+      </StoreThemeProvider>
+    </>
   );
 }

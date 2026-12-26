@@ -1,8 +1,9 @@
 "use client";
 
 import { create } from "zustand";
-import { persist } from "zustand/middleware";
+import { createJSONStorage, persist } from "zustand/middleware";
 import { CART_STORAGE_KEY } from "@/config/constants";
+import { createTenantScopedStorage } from "@/lib/tenant-storage";
 import type { CartItem } from "@/types/api";
 
 interface CartState {
@@ -61,6 +62,10 @@ export const useCartStore = create<CartState>()(
       getSubtotal: () =>
         get().items.reduce((sum, i) => sum + i.birimFiyat * i.adet, 0),
     }),
-    { name: CART_STORAGE_KEY, skipHydration: true },
+    {
+      name: CART_STORAGE_KEY,
+      storage: createJSONStorage(() => createTenantScopedStorage(CART_STORAGE_KEY)),
+      skipHydration: true,
+    },
   ),
 );

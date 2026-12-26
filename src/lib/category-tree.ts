@@ -2,6 +2,8 @@ export interface CategoryRef {
   id: number;
   isim: string;
   slug?: string | null;
+  /** FirmaKategoriDto.aciklama ile uyumlu kategori açıklaması */
+  aciklama?: string;
   parent?: CategoryRef | null;
 }
 

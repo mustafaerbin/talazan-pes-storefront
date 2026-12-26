@@ -1,5 +1,5 @@
 import { StoreLayoutShell } from "@/components/layout/store-layout-shell";
-import { Breadcrumbs } from "@/components/layout/breadcrumbs";
+import { InformationPageShell } from "@/components/content/information-page-shell";
 import { ContentPage } from "@/modules/content/content-page";
 import { FaqAccordion } from "@/modules/content/faq-accordion";
 import { LABELS, PAGE_SLUGS, ROUTES } from "@/config/constants";
@@ -24,15 +24,13 @@ export default async function FaqPage() {
 
   return (
     <StoreLayoutShell>
-      <div className="mx-auto max-w-3xl space-y-8">
-        <Breadcrumbs items={[{ label: LABELS.faq }]} />
-        <h1 className="text-3xl font-bold">{LABELS.faq}</h1>
+      <InformationPageShell title={page?.baslik || LABELS.faq} breadcrumbLabel={LABELS.faq}>
         {page?.icerik && !page.icerik.startsWith("[") ? (
-          <ContentPage page={page} />
+          <ContentPage page={page} hideTitle />
         ) : (
           <FaqAccordion content={page?.icerik} />
         )}
-      </div>
+      </InformationPageShell>
     </StoreLayoutShell>
   );
 }

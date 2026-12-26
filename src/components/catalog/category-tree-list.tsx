@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ChevronRight } from "lucide-react";
 import { ancestorIds, childCategories, type CategoryIndex, type CategoryRef } from "@/lib/category-tree";
+import { useThemeDemoNavigation } from "@/lib/theme-demo/theme-demo-navigation";
+import { cn } from "@/lib/utils";
 
 export function CategoryTreeList({
   index,
@@ -16,6 +18,8 @@ export function CategoryTreeList({
   activeId?: number;
   onNavigate?: () => void;
 }) {
+  const demoNav = useThemeDemoNavigation();
+  const linkPrefetch = demoNav ? false : undefined;
   const [openIds, setOpenIds] = useState<Set<number>>(() => new Set());
 
   useEffect(() => {
@@ -50,6 +54,7 @@ export function CategoryTreeList({
           openIds={openIds}
           onToggle={toggle}
           hrefFor={hrefFor}
+          linkPrefetch={linkPrefetch}
           onNavigate={onNavigate}
         />
       ))}
@@ -65,6 +70,7 @@ function CategoryBranch({
   openIds,
   onToggle,
   hrefFor,
+  linkPrefetch,
   onNavigate,
 }: {
   category: CategoryRef;
@@ -74,6 +80,7 @@ function CategoryBranch({
   openIds: Set<number>;
   onToggle: (id: number) => void;
   hrefFor: (category: CategoryRef) => string;
+  linkPrefetch?: boolean;
   onNavigate?: () => void;
 }) {
   const children = childCategories(index, category.id);
@@ -98,10 +105,14 @@ function CategoryBranch({
         )}
         <Link
           href={hrefFor(category)}
+          prefetch={linkPrefetch}
           title={category.isim}
           aria-current={active ? "page" : undefined}
           onClick={onNavigate}
-          className={`min-w-0 flex-1 truncate py-2 text-sm ${active ? "font-semibold text-primary" : "font-medium text-foreground"}`}
+          className={cn(
+            "min-w-0 flex-1 truncate rounded-[var(--radius-btn)] px-2 py-2 text-sm transition-colors",
+            active ? "catalog-nav-link--active font-semibold" : "font-medium text-foreground hover:bg-muted/50",
+          )}
         >
           {category.isim}
         </Link>
@@ -117,6 +128,7 @@ function CategoryBranch({
             openIds={openIds}
             onToggle={onToggle}
             hrefFor={hrefFor}
+            linkPrefetch={linkPrefetch}
             onNavigate={onNavigate}
           />
         ))}

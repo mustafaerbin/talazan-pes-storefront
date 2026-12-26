@@ -6,7 +6,10 @@ import { LABELS, ROUTES } from "@/config/constants";
 export default function NotFound() {
   return (
     <StoreLayoutShell>
-      <div className="flex min-h-[50vh] flex-col items-center justify-center space-y-6 text-center">
+      <div
+        className="flex min-h-[50vh] flex-col items-center justify-center space-y-6 text-center"
+        data-storefront-page="not-found"
+      >
         <p className="text-7xl font-bold text-primary">404</p>
         <h1 className="text-2xl font-semibold">{LABELS.notFound}</h1>
         <p className="max-w-md text-muted-foreground">

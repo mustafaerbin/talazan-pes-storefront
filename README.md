@@ -2,6 +2,8 @@
 
 Next.js 15 tabanlı çok kiracılı (multi-tenant) e-ticaret vitrini. `talazan-pes-server` backend API'si ile entegre çalışır.
 
+Çoklu node hedef mimarisi (karar kaydı, uygulama ertelenmiş): [`talazan-pes-server/docs/TALAZAN_MULTI_NODE_ARCHITECTURE.md`](../talazan-pes-server/docs/TALAZAN_MULTI_NODE_ARCHITECTURE.md)
+
 ## Teknolojiler
 
 - Next.js 15 (App Router), React 19, TypeScript (strict)

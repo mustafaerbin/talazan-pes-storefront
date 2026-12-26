@@ -5,7 +5,13 @@ import { QueryProvider } from "@/providers/query-provider";
 import { ThemeProvider } from "@/providers/theme-provider";
 import { AppProviders } from "@/providers/app-providers";
 import { FirmaIdProvider } from "@/providers/firma-id-provider";
+import { isIsolatedStorefrontRoute } from "@/lib/isolated-route";
 import { getRequestSiteUrl, resolveFirmaId } from "@/lib/tenant";
+import { getStoreConfig } from "@/modules/store/store.server";
+import { buildStoreMetadata } from "@/utils/seo";
+import { LABELS } from "@/config/constants";
+import { resolveThemeCode } from "@/themes/theme-definitions";
+import { readVitrinPreview } from "@/lib/vitrin-preview.server";
 
 const jakartaSans = Plus_Jakarta_Sans({
   variable: "--font-jakarta",
@@ -20,14 +26,27 @@ const geistMono = Geist_Mono({
 
 export async function generateMetadata(): Promise<Metadata> {
   const siteUrl = await getRequestSiteUrl();
-  return {
-    title: {
-      default: "Talazan Mağaza",
-      template: "%s | Talazan Mağaza",
-    },
-    description: "Premium e-ticaret mağazası",
-    metadataBase: new URL(siteUrl),
-  };
+  if (await isIsolatedStorefrontRoute()) {
+    return {
+      title: "Tema önizleme",
+      robots: { index: false, follow: false },
+      metadataBase: new URL(siteUrl),
+    };
+  }
+  try {
+    const firmaId = await resolveFirmaId();
+    const config = await getStoreConfig(firmaId);
+    return await buildStoreMetadata(config, undefined, siteUrl);
+  } catch {
+    return {
+      title: {
+        default: LABELS.appName,
+        template: `%s | ${LABELS.appName}`,
+      },
+      description: "Online alışveriş mağazası",
+      metadataBase: new URL(siteUrl),
+    };
+  }
 }
 
 export default async function RootLayout({
@@ -35,11 +54,31 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const firmaId = await resolveFirmaId();
+  const isolated = await isIsolatedStorefrontRoute();
+  let firmaId = 0;
+  if (!isolated) {
+    try {
+      firmaId = await resolveFirmaId();
+    } catch {
+      firmaId = 0;
+    }
+  }
   const siteUrl = await getRequestSiteUrl();
+  let htmlTheme = resolveThemeCode(null);
+  if (!isolated) {
+    try {
+      const preview = await readVitrinPreview();
+      const config = await getStoreConfig(firmaId);
+      htmlTheme = resolveThemeCode(
+        preview.themeCode ?? config.aktifTemaKodu ?? config.ayarlar?.aktifTemaKodu,
+      );
+    } catch {
+      /* fallback modern */
+    }
+  }
 
   return (
-    <html lang="tr" suppressHydrationWarning>
+    <html lang="tr" data-theme={htmlTheme} suppressHydrationWarning>
       <body className={`${jakartaSans.variable} ${geistMono.variable} min-h-screen antialiased`}>
         <FirmaIdProvider firmaId={firmaId} siteUrl={siteUrl}>
           <ThemeProvider>

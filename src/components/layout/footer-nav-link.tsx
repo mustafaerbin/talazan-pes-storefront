@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { ROUTES } from "@/config/constants";
 import { useSidePanelStore } from "@/hooks/use-side-panel-store";
+import { cn } from "@/lib/utils";
 
 interface FooterNavLinkProps {
   href: string;
@@ -17,14 +18,18 @@ export function FooterNavLink({ href, label, phone, email, className }: FooterNa
 
   if (href === ROUTES.contact) {
     return (
-      <button type="button" onClick={() => openContact({ phone, email })} className={className}>
+      <button
+        type="button"
+        onClick={() => openContact({ phone, email })}
+        className={cn("footer-link", className)}
+      >
         {label}
       </button>
     );
   }
 
   return (
-    <Link href={href} className={className}>
+    <Link href={href} className={cn("footer-link", className)}>
       {label}
     </Link>
   );

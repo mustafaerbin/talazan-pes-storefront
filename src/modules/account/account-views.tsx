@@ -2,7 +2,7 @@
 
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
@@ -23,8 +23,9 @@ import { getApiErrorMessage } from "@/api/client";
 import { accountService } from "@/services/account.service";
 import { storeService } from "@/services/store.service";
 import { formatPhoneInput, isPhoneValid } from "@/lib/phone";
-import { cn, formatPrice } from "@/lib/utils";
 import { toast } from "sonner";
+import { AccountShell } from "@/components/account/account-shell";
+import { OrderHistoryList } from "@/components/account/order-history-list";
 
 const profileSchema = z.object({
   ad: z.string().min(2),
@@ -37,47 +38,6 @@ const profileSchema = z.object({
 });
 
 type ProfileForm = z.infer<typeof profileSchema>;
-
-const accountMenu = [
-  { href: ROUTES.account, label: LABELS.account },
-  { href: ROUTES.orders, label: LABELS.orders },
-  { href: ROUTES.favorites, label: LABELS.favorites },
-  { href: ROUTES.addresses, label: LABELS.addresses },
-];
-
-function AccountShell({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname();
-  const logout = useAuthStore((s) => s.logout);
-
-  return (
-    <div className="grid items-start gap-4 grid-cols-[minmax(9.5rem,220px)_minmax(0,1fr)] sm:gap-8">
-      <aside className="rounded-[var(--radius-card)] border border-border bg-card p-2 sm:p-3">
-        <nav className="flex flex-col gap-1">
-          {accountMenu.map((item) => {
-            const active = pathname === item.href;
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={cn(
-                  "rounded-[var(--radius-btn)] px-3 py-2.5 text-sm font-semibold",
-                  active ? "bg-primary text-white" : "text-foreground hover:bg-muted",
-                )}
-                aria-current={active ? "page" : undefined}
-              >
-                {item.label}
-              </Link>
-            );
-          })}
-        </nav>
-        <Button type="button" variant="outline" className="mt-3 w-full text-foreground" onClick={logout}>
-          {LABELS.logout}
-        </Button>
-      </aside>
-      <div className="min-w-0">{children}</div>
-    </div>
-  );
-}
 
 export function AccountProfile() {
   const router = useRouter();
@@ -138,28 +98,42 @@ export function AccountProfile() {
           {isLoading ? (
             <ContentSkeleton />
           ) : (
-            <form onSubmit={handleSubmit((data) => mutation.mutate(data))} className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
+            <form onSubmit={handleSubmit((data) => mutation.mutate(data))} className="space-y-4" noValidate>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="space-y-2">
-                  <Label>{LABELS.firstName}</Label>
-                  <Input {...register("ad")} />
+                  <Label htmlFor="profile-ad">{LABELS.firstName}</Label>
+                  <Input id="profile-ad" autoComplete="given-name" {...register("ad")} />
+                  {errors.ad && (
+                    <p className="text-sm text-destructive" role="alert">
+                      {errors.ad.message}
+                    </p>
+                  )}
                 </div>
                 <div className="space-y-2">
-                  <Label>{LABELS.lastName}</Label>
-                  <Input {...register("soyad")} />
+                  <Label htmlFor="profile-soyad">{LABELS.lastName}</Label>
+                  <Input id="profile-soyad" autoComplete="family-name" {...register("soyad")} />
+                  {errors.soyad && (
+                    <p className="text-sm text-destructive" role="alert">
+                      {errors.soyad.message}
+                    </p>
+                  )}
                 </div>
               </div>
               <div className="space-y-2">
-                <Label>{LABELS.email}</Label>
-                <Input {...register("email")} disabled />
+                <Label htmlFor="profile-email">{LABELS.email}</Label>
+                <Input id="profile-email" autoComplete="email" {...register("email")} disabled />
               </div>
               <div className="space-y-2">
-                <Label>{LABELS.phone}</Label>
-                <PhoneInput {...register("telefon")} />
-                {errors.telefon && <p className="text-sm text-destructive">{errors.telefon.message}</p>}
+                <Label htmlFor="profile-telefon">{LABELS.phone}</Label>
+                <PhoneInput id="profile-telefon" autoComplete="tel" {...register("telefon")} />
+                {errors.telefon && (
+                  <p className="text-sm text-destructive" role="alert">
+                    {errors.telefon.message}
+                  </p>
+                )}
               </div>
-              <Button type="submit" disabled={isSubmitting}>
-                {LABELS.save}
+              <Button type="submit" disabled={isSubmitting || mutation.isPending}>
+                {mutation.isPending ? "Kaydediliyor…" : LABELS.save}
               </Button>
             </form>
           )}
@@ -185,53 +159,7 @@ export function OrdersView() {
     <AccountShell>
     <div className="space-y-6">
       <h1 className="text-3xl font-bold text-foreground">{LABELS.orders}</h1>
-      {orders.length === 0 ? (
-        <p className="text-muted-foreground">{LABELS.emptyOrders}</p>
-      ) : (
-        <div className="space-y-4">
-          {orders.map((order) => (
-            <Card key={order.siparisNo}>
-              <CardContent className="space-y-4 p-4">
-                <div className="flex flex-wrap items-center justify-between gap-4">
-                  <div>
-                    <p className="font-medium">
-                      {LABELS.orderNumber}: {order.siparisNo}
-                    </p>
-                    <p className="text-sm text-muted-foreground">
-                      {new Date(order.tarih).toLocaleDateString("tr-TR")} · {order.urunSayisi} ürün
-                    </p>
-                  </div>
-                  <div className="text-right">
-                    <p className="font-semibold">{formatPrice(order.tutar)}</p>
-                    <p className="text-sm text-muted-foreground">{order.durum}</p>
-                  </div>
-                </div>
-                {order.kalemler && order.kalemler.length > 0 && (
-                  <ul className="space-y-2 border-t border-border pt-3">
-                    {order.kalemler.map((kalem, index) => {
-                      const urunId = kalem.firmaUrunId;
-                      const href = urunId
-                        ? `${ROUTES.product(kalem.slug ?? String(urunId))}#degerlendirmeler`
-                        : undefined;
-                      const teslimEdildi = order.siparisDurum === "TESLIM_EDILDI";
-                      return (
-                        <li key={`${order.siparisNo}-${urunId ?? index}`} className="flex items-center justify-between gap-3 text-sm">
-                          <span className="line-clamp-1">{kalem.urunIsim}</span>
-                          {href && teslimEdildi && (
-                            <Button variant="outline" size="sm" asChild>
-                              <Link href={href}>Değerlendir</Link>
-                            </Button>
-                          )}
-                        </li>
-                      );
-                    })}
-                  </ul>
-                )}
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-      )}
+      <OrderHistoryList orders={orders} />
     </div>
     </AccountShell>
   );
@@ -279,7 +207,14 @@ export function FavoritesView() {
       {isLoading ? (
         <ProductGridSkeleton count={4} />
       ) : favoriteIds.length === 0 ? (
-        <p className="text-muted-foreground">{LABELS.emptyFavorites}</p>
+        <Card>
+          <CardContent className="space-y-4 p-8 text-center">
+            <p className="text-muted-foreground">{LABELS.emptyFavorites}</p>
+            <Button asChild variant="outline">
+              <Link href={ROUTES.home}>{LABELS.continueShopping}</Link>
+            </Button>
+          </CardContent>
+        </Card>
       ) : (
         <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4 lg:gap-6">
           {products.map((product) => (
@@ -334,27 +269,47 @@ export function AddressesView() {
 
       {isLoading ? (
         <ContentSkeleton />
+      ) : addresses.length === 0 ? (
+        <Card>
+          <CardContent className="space-y-4 p-8 text-center">
+            <p className="text-muted-foreground">Kayıtlı adresiniz yok.</p>
+            <Button type="button" onClick={openAddress}>
+              {LABELS.addAddress}
+            </Button>
+          </CardContent>
+        </Card>
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
           {addresses.map((addr) => (
             <Card key={addr.id}>
-              <CardContent className="space-y-2 p-4">
-                <div className="flex items-center justify-between">
-                  <p className="font-medium">{addr.baslik}</p>
+              <CardContent className="space-y-3 p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="font-semibold text-foreground">{addr.baslik}</p>
                   {addr.varsayilan && (
-                    <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-semibold text-white">{LABELS.defaultAddress}</span>
+                    <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-semibold text-primary-foreground">
+                      {LABELS.defaultAddress}
+                    </span>
                   )}
                 </div>
                 <p className="text-sm text-muted-foreground">
                   {addr.ad} {addr.soyad} · {addr.telefon}
                 </p>
-                <p className="text-sm">
-                  {addr.adresSatiri}, {addr.ilce}/{addr.il}
+                <p className="text-sm leading-relaxed text-foreground">
+                  {addr.mahalle ? `${addr.mahalle}, ` : ""}
+                  {addr.adresSatiri}
+                  <br />
+                  {addr.ilce}/{addr.il}
                 </p>
                 <Button
                   variant="destructive"
                   size="sm"
-                  onClick={() => addr.id && deleteMutation.mutate(addr.id)}
+                  disabled={deleteMutation.isPending}
+                  onClick={() => {
+                    if (!addr.id) return;
+                    if (window.confirm("Bu adresi silmek istediğinize emin misiniz?")) {
+                      deleteMutation.mutate(addr.id);
+                    }
+                  }}
                 >
                   {LABELS.delete}
                 </Button>

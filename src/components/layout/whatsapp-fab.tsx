@@ -26,7 +26,7 @@ export function WhatsAppFab({ phone, storeName }: WhatsAppFabProps) {
       target="_blank"
       rel="noopener noreferrer"
       aria-label="WhatsApp ile mesaj gönder"
-      className="fixed bottom-24 right-4 z-[45] flex size-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-[0_8px_24px_rgba(37,211,102,0.45)] transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366]/60 focus-visible:ring-offset-2 sm:bottom-6 sm:right-6"
+      className="whatsapp-fab fixed right-4 z-[45] flex size-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-[0_8px_24px_rgba(37,211,102,0.45)] transition-[bottom,transform] hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366]/60 focus-visible:ring-offset-2 sm:right-6"
     >
       <WhatsAppGlyph />
     </a>

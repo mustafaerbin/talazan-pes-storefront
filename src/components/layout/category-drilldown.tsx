@@ -6,10 +6,8 @@ import { CategoryTreeList } from "@/components/catalog/category-tree-list";
 import { LABELS, ROUTES } from "@/config/constants";
 import { buildCategoryIndex, searchCategories, type CategoryRef } from "@/lib/category-tree";
 import type { FirmaKategoriDto } from "@/types/api";
-
-function categoryHref(category: CategoryRef) {
-  return ROUTES.category(category.slug || String(category.id));
-}
+import { useThemeDemoNavigation } from "@/lib/theme-demo/theme-demo-navigation";
+import { rewriteHrefForThemeDemo } from "@/lib/theme-demo/demo-routes";
 
 export function CategoryDrilldown({
   categories,
@@ -18,6 +16,12 @@ export function CategoryDrilldown({
   categories: FirmaKategoriDto[];
   onNavigate: () => void;
 }) {
+  const demoNav = useThemeDemoNavigation();
+  const demoCtx = demoNav
+    ? { themeCode: demoNav.themeCode, scenario: demoNav.scenario }
+    : null;
+  const categoryHref = (category: CategoryRef) =>
+    rewriteHrefForThemeDemo(ROUTES.category(category.slug || String(category.id)), demoCtx);
   const index = useMemo(() => buildCategoryIndex(categories), [categories]);
   const [search, setSearch] = useState("");
   const deferredSearch = useDeferredValue(search);

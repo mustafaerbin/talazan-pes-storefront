@@ -8,16 +8,22 @@ import { CategoryTreeList } from "@/components/catalog/category-tree-list";
 import { LABELS, ROUTES } from "@/config/constants";
 import { buildCategoryIndex, searchCategories, type CategoryRef } from "@/lib/category-tree";
 import type { FirmaKategoriDto } from "@/types/api";
+import { useThemeDemoNavigation } from "@/lib/theme-demo/theme-demo-navigation";
+import { rewriteHrefForThemeDemo } from "@/lib/theme-demo/demo-routes";
 
 interface MegaMenuProps {
   categories: FirmaKategoriDto[];
+  /** Mega Market gibi temalarda koyu kategori tetikleyicisi */
+  triggerClassName?: string;
 }
 
-function categoryHref(category: CategoryRef) {
-  return ROUTES.category(category.slug || String(category.id));
-}
-
-export function MegaMenu({ categories }: MegaMenuProps) {
+export function MegaMenu({ categories, triggerClassName }: MegaMenuProps) {
+  const demoNav = useThemeDemoNavigation();
+  const demoCtx = demoNav
+    ? { themeCode: demoNav.themeCode, scenario: demoNav.scenario }
+    : null;
+  const categoryHref = (category: CategoryRef) =>
+    rewriteHrefForThemeDemo(ROUTES.category(category.slug || String(category.id)), demoCtx);
   const pathname = usePathname();
   const panelId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
@@ -89,7 +95,10 @@ export function MegaMenu({ categories }: MegaMenuProps) {
           setOpen((value) => !value);
           setSearch("");
         }}
-        className="inline-flex items-center gap-2 pb-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
+        className={
+          triggerClassName ??
+          "inline-flex items-center gap-2 pb-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
+        }
         aria-expanded={open}
         aria-controls={panelId}
         aria-haspopup="dialog"

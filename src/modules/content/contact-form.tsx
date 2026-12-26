@@ -1,72 +1,72 @@
 "use client";
 
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
-import { z } from "zod";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { LABELS } from "@/config/constants";
-import { toast } from "sonner";
+import { LABELS, ROUTES } from "@/config/constants";
+import { Mail, Phone } from "lucide-react";
 
-const contactSchema = z.object({
-  ad: z.string().min(2),
-  email: z.string().email(),
-  konu: z.string().min(3),
-  mesaj: z.string().min(10),
-});
+interface ContactFormProps {
+  embedded?: boolean;
+  email?: string;
+  phone?: string;
+}
 
-type ContactForm = z.infer<typeof contactSchema>;
+export function ContactForm({ embedded = false, email, phone }: ContactFormProps = {}) {
+  const hasDirectChannel = Boolean(email?.trim() || phone?.trim());
 
-export function ContactForm({ embedded = false }: { embedded?: boolean } = {}) {
-  const {
-    register,
-    handleSubmit,
-    reset,
-    formState: { isSubmitting },
-  } = useForm<ContactForm>({ resolver: zodResolver(contactSchema) });
-
-  const onSubmit = async () => {
-    toast.success("Mesajınız alındı. En kısa sürede dönüş yapacağız.");
-    reset();
-  };
-
-  const form = (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-      <div className={embedded ? "grid gap-4" : "grid gap-4 md:grid-cols-2"}>
-        <div className="space-y-2">
-          <Label>Ad Soyad</Label>
-          <Input {...register("ad")} />
-        </div>
-        <div className="space-y-2">
-          <Label>{LABELS.email}</Label>
-          <Input type="email" {...register("email")} />
-        </div>
-      </div>
-      <div className="space-y-2">
-        <Label>{LABELS.subject}</Label>
-        <Input {...register("konu")} />
-      </div>
-      <div className="space-y-2">
-        <Label>{LABELS.message}</Label>
-        <Textarea {...register("mesaj")} rows={5} />
-      </div>
-      <Button type="submit" className={embedded ? "w-full" : undefined} disabled={isSubmitting}>
-        {LABELS.sendMessage}
-      </Button>
-    </form>
+  const content = (
+    <div className="space-y-4">
+      <p className="text-sm text-muted-foreground">
+        Çevrimiçi mesaj formu henüz kullanılamıyor. Sipariş ve ürün sorularınız için lütfen aşağıdaki
+        kanallardan mağazaya ulaşın.
+      </p>
+      <ul className="space-y-3 text-sm">
+        {email?.trim() && (
+          <li>
+            <a
+              href={`mailto:${email.trim()}`}
+              className="inline-flex min-h-11 items-center gap-2 font-medium text-foreground hover:text-primary"
+            >
+              <Mail className="size-4 shrink-0" />
+              {email.trim()}
+            </a>
+          </li>
+        )}
+        {phone?.trim() && (
+          <li>
+            <a
+              href={`tel:${phone.replace(/\s/g, "")}`}
+              className="inline-flex min-h-11 items-center gap-2 font-medium text-foreground hover:text-primary"
+            >
+              <Phone className="size-4 shrink-0" />
+              {phone.trim()}
+            </a>
+          </li>
+        )}
+      </ul>
+      {!hasDirectChannel && (
+        <p className="rounded-[var(--radius-card)] border border-border bg-muted/50 p-4 text-sm text-muted-foreground">
+          Bu mağaza için e-posta veya telefon bilgisi yayınlanmamış. Bilgi almak için mağaza yöneticinize
+          başvurun.
+        </p>
+      )}
+    </div>
   );
 
-  if (embedded) return form;
+  if (embedded) return content;
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{LABELS.sendMessage}</CardTitle>
+        <CardTitle>{LABELS.contactUs}</CardTitle>
       </CardHeader>
-      <CardContent>{form}</CardContent>
+      <CardContent className="space-y-4">
+        {content}
+        <Button variant="outline" asChild>
+          <Link href={ROUTES.home}>{LABELS.backToHome}</Link>
+        </Button>
+      </CardContent>
     </Card>
   );
 }

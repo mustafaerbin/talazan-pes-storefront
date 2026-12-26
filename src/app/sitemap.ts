@@ -2,56 +2,76 @@ import type { MetadataRoute } from "next";
 import { ROUTES } from "@/config/constants";
 import { getRequestSiteUrl, resolveFirmaId } from "@/lib/tenant";
 import { getStoreCategories } from "@/modules/store/store.server";
-import { storeService } from "@/services/store.service";
+import { chunkSlugs, planProductSitemapSlugs } from "@/lib/sitemap-products";
 
-export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+/** id 0 = static + categories; id >= 1 = product chunks */
+export async function generateSitemaps() {
+  try {
+    const firmaId = await resolveFirmaId();
+    const plan = await planProductSitemapSlugs(firmaId);
+    const productChunks = chunkSlugs(plan.slugs);
+    if (productChunks.length === 0 || (productChunks.length === 1 && productChunks[0]!.length === 0)) {
+      return [{ id: 0 }];
+    }
+    return [{ id: 0 }, ...productChunks.map((_, index) => ({ id: index + 1 }))];
+  } catch {
+    return [{ id: 0 }];
+  }
+}
+
+export default async function sitemap(props: { id: Promise<number> | number }): Promise<MetadataRoute.Sitemap> {
+  const rawId = props.id;
+  const id = typeof rawId === "number" ? rawId : await rawId;
   const base = await getRequestSiteUrl();
   const firmaId = await resolveFirmaId();
-  const staticRoutes = [
-    "",
-    ROUTES.search,
-    ROUTES.about,
-    ROUTES.contact,
-    ROUTES.faq,
-    ROUTES.blog,
-    ROUTES.privacy,
-    ROUTES.terms,
-  ].map((path) => ({
-    url: `${base}${path}`,
-    lastModified: new Date(),
-    changeFrequency: "weekly" as const,
-    priority: path === "" ? 1 : 0.7,
-  }));
 
-  let productRoutes: MetadataRoute.Sitemap = [];
-  let categoryRoutes: MetadataRoute.Sitemap = [];
+  if (id === 0) {
+    const staticRoutes = [
+      "",
+      ROUTES.search,
+      ROUTES.about,
+      ROUTES.contact,
+      ROUTES.faq,
+      ROUTES.helpCenter,
+      ROUTES.blog,
+      ROUTES.privacy,
+      ROUTES.terms,
+    ].map((path) => ({
+      url: `${base}${path}`,
+      lastModified: new Date(),
+      changeFrequency: "weekly" as const,
+      priority: path === "" ? 1 : 0.7,
+    }));
 
-  try {
-    const [products, categories] = await Promise.all([
-      storeService.getProducts(firmaId, { size: 100 }),
-      getStoreCategories(firmaId),
-    ]);
-
-    productRoutes = products.items
-      .filter((p) => p.slug)
-      .map((p) => ({
-        url: `${base}${ROUTES.product(p.slug!)}`,
-        lastModified: new Date(),
-        changeFrequency: "daily" as const,
-        priority: 0.8,
-      }));
-
-    categoryRoutes = categories
-      .filter((c) => c.slug)
-      .map((c) => ({
-        url: `${base}${ROUTES.category(c.slug!)}`,
-        lastModified: new Date(),
-        changeFrequency: "weekly" as const,
-        priority: 0.6,
-      }));
-  } catch {
-    // API unavailable during build
+    let categoryRoutes: MetadataRoute.Sitemap = [];
+    try {
+      const categories = await getStoreCategories(firmaId);
+      categoryRoutes = categories
+        .filter((c) => c.slug)
+        .map((c) => ({
+          url: `${base}${ROUTES.category(c.slug!)}`,
+          lastModified: new Date(),
+          changeFrequency: "weekly" as const,
+          priority: 0.6,
+        }));
+    } catch {
+      // API unavailable
+    }
+    return [...staticRoutes, ...categoryRoutes];
   }
 
-  return [...staticRoutes, ...categoryRoutes, ...productRoutes];
+  try {
+    const plan = await planProductSitemapSlugs(firmaId);
+    const chunks = chunkSlugs(plan.slugs);
+    const chunkIndex = id - 1;
+    const slugs = chunks[chunkIndex] ?? [];
+    return slugs.map((slug) => ({
+      url: `${base}${ROUTES.product(slug)}`,
+      lastModified: new Date(),
+      changeFrequency: "daily" as const,
+      priority: 0.8,
+    }));
+  } catch {
+    return [];
+  }
 }

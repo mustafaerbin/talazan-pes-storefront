@@ -25,6 +25,11 @@ export interface FirmaWebsiteAyarDto {
   secondaryColor?: string;
   accentColor?: string;
   aktifTemaKodu?: string;
+  canonicalAktifTemaKodu?: string;
+  /** Admin-only; public store config must not include this. */
+  legacyTemaKodu?: boolean;
+  /** @deprecated Public API no longer exposes raw legacy codes; client resolves via {@link aktifTemaKodu} + local aliases. */
+  rawLegacyTemaKodu?: string | null;
   siteBaslik?: string;
   siteAciklama?: string;
   domain?: string;
@@ -60,6 +65,7 @@ export interface SiteFooterDto {
   copyrightMetni?: string;
   kolonlar?: string;
   odemeLogolari?: string;
+  ekAyarlar?: string;
 }
 
 export interface SiteSeoDto {
@@ -84,6 +90,16 @@ export interface SiteMenuDto {
   icerik?: string;
 }
 
+export interface SiteAnasayfaBolumDto {
+  id?: number;
+  firmaId?: number;
+  bolumKodu?: string;
+  baslik?: string;
+  aktif?: boolean;
+  siraNo?: number;
+  ayarlar?: string;
+}
+
 export interface StoreConfigDto {
   firmaId: number;
   firmaIsim: string;
@@ -93,9 +109,13 @@ export interface StoreConfigDto {
   footer?: SiteFooterDto;
   seo?: SiteSeoDto;
   menuler?: SiteMenuDto[];
+  anasayfaBolumleri?: SiteAnasayfaBolumDto[];
   ucretsizKargoLimiti?: number;
   kargoUcreti?: number;
   paytrAktif?: boolean;
+  aboutNavAktif?: boolean;
+  aboutNavEtiket?: string;
+  aboutNavKonum?: string;
 }
 
 export interface FirmaKategoriDto {
@@ -104,6 +124,8 @@ export interface FirmaKategoriDto {
   firmaIsmi?: string;
   isim: string;
   slug?: string;
+  /** Backend FirmaKategoriDto şu an göndermese de katalog sunumu için isteğe bağlı */
+  aciklama?: string;
   parent?: FirmaKategoriDto;
 }
 
@@ -148,6 +170,12 @@ export interface FirmaUrunDto {
   yorumSayisi?: number;
 }
 
+export interface SiteSayfaGorselDto {
+  url?: string;
+  websiteMediaId?: string;
+  alt?: string;
+}
+
 export interface SiteSayfaDto {
   id?: number;
   firmaId?: number;
@@ -157,6 +185,21 @@ export interface SiteSayfaDto {
   metaTitle?: string;
   metaDescription?: string;
   yayinda?: boolean;
+  ekAyarlar?: string;
+  altBaslik?: string;
+  kapakUrl?: string;
+  kapakWebsiteMediaId?: string;
+  duzen?: string;
+  hikayeAktif?: boolean;
+  hikayeIcerik?: string;
+  misyonAktif?: boolean;
+  misyonIcerik?: string;
+  vizyonAktif?: boolean;
+  vizyonIcerik?: string;
+  ekGorseller?: SiteSayfaGorselDto[];
+  ustMenuGoster?: boolean;
+  menuEtiket?: string;
+  menuKonum?: string;
 }
 
 export interface SiteMusteriRegisterDto {
@@ -335,6 +378,7 @@ export interface StoreSiparisSonucDto {
   uyari?: string;
   paytrIframeToken?: string;
   paytrIframeUrl?: string;
+  paytrOdemeBeklemede?: boolean;
   kalemler?: StoreSiparisKalemDto[];
 }
 
@@ -348,7 +392,17 @@ export interface LocalOrder {
   kalemler?: StoreSiparisKalemDto[];
 }
 
-export type ThemeCode = "minimal" | "modern" | "fashion" | "electronics" | "cosmetics";
+export type ThemeCode =
+  | "minimal"
+  | "modern"
+  | "fashion"
+  | "electronics"
+  | "cosmetics"
+  | "mega-market"
+  | "studio"
+  | "sidebar"
+  | "tech-hub"
+  | "boutique";
 
 export type HomeSectionType =
   | "hero"
@@ -359,7 +413,22 @@ export type HomeSectionType =
   | "newsletter"
   | "product_carousel"
   | "features"
-  | "promotion";
+  | "promotion"
+  | "reviews"
+  | "image_text"
+  | "announcement"
+  | "spacer"
+  | "divider"
+  | "faq"
+  | "process_steps"
+  | "heading"
+  | "rich_text"
+  | "single_image"
+  | "button"
+  | "button_group"
+  | "info_box"
+  | "video"
+  | "photo_gallery";
 
 export type ProductCarouselSource =
   | "featured"
@@ -368,7 +437,9 @@ export type ProductCarouselSource =
   | "discounted"
   | "trending"
   | "recommended"
-  | "flash_sale";
+  | "flash_sale"
+  | "category"
+  | "manual";
 
 export interface HeroSlide {
   baslik: string;
@@ -378,6 +449,10 @@ export interface HeroSlide {
   ikinciCtaMetin?: string;
   ikinciCtaUrl?: string;
   resimUrl?: string;
+  mobileResimUrl?: string;
+  websiteMediaId?: string;
+  mobileWebsiteMediaId?: string;
+  altText?: string;
   arkaPlan?: string;
 }
 
@@ -387,7 +462,22 @@ export interface PromotionCard {
   ctaMetin?: string;
   url?: string;
   resimUrl?: string;
+  mobileResimUrl?: string;
+  websiteMediaId?: string;
+  mobileWebsiteMediaId?: string;
+  altText?: string;
   gradient?: string;
+}
+
+export interface TrustItem {
+  baslik: string;
+  aciklama?: string;
+}
+
+export interface CategoryCover {
+  categoryId: number;
+  resimUrl?: string;
+  websiteMediaId?: string;
 }
 
 export interface HomeSection {
@@ -398,7 +488,7 @@ export interface HomeSection {
   aktif: boolean;
   siraNo: number;
   ayarlar?: {
-    source?: ProductCarouselSource;
+    source?: ProductCarouselSource | "homepage" | "site_sss";
     limit?: number;
     slides?: HeroSlide[];
     campaigns?: PromotionCard[];
@@ -464,4 +554,15 @@ export interface StoreUrunYorumOzetDto {
   yorumlar?: StoreUrunYorumDto[];
   yorumYazabilir?: boolean;
   yorumYazmaNedeni?: "GIRIS_GEREKLI" | "SATIN_ALMA_YOK" | "BEKLEMEDE" | "YAZILDI" | string;
+}
+
+export interface StoreHomepageYorumDto extends StoreUrunYorumDto {
+  urunId?: number;
+  urunIsim?: string;
+  urunSlug?: string;
+}
+
+export interface HomepageSectionData {
+  reviews: StoreHomepageYorumDto[];
+  productsBySection: Record<string, FirmaUrunDto[]>;
 }

@@ -62,7 +62,7 @@ export function ContactDrawerBody({ onClose }: ContactDrawerBodyProps) {
         )}
 
         <h3 className="mb-4 text-base font-bold">{LABELS.sendMessage}</h3>
-        <ContactForm embedded />
+        <ContactForm embedded email={email} phone={phone} />
       </div>
     </>
   );

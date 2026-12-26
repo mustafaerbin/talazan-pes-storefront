@@ -8,7 +8,7 @@ export type TenantContextValue = {
 };
 
 const TenantContext = createContext<TenantContextValue>({
-  firmaId: 1,
+  firmaId: 0,
   siteUrl: "http://localhost:3000",
 });
 

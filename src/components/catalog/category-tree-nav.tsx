@@ -8,6 +8,8 @@ import { CategoryTreeList } from "@/components/catalog/category-tree-list";
 import { LABELS, ROUTES } from "@/config/constants";
 import { buildCategoryIndex, withListingQuery, type CategoryRef } from "@/lib/category-tree";
 import type { FirmaKategoriDto } from "@/types/api";
+import { useThemeDemoNavigation } from "@/lib/theme-demo/theme-demo-navigation";
+import { cn } from "@/lib/utils";
 
 interface CategoryTreeNavProps {
   categories: FirmaKategoriDto[];
@@ -18,15 +20,22 @@ interface CategoryTreeNavProps {
 
 export function CategoryTreeNav({ categories, activeId, isLoading, isError }: CategoryTreeNavProps) {
   const searchParams = useSearchParams();
+  const demoNav = useThemeDemoNavigation();
+  const linkPrefetch = demoNav ? false : undefined;
   const [menuOpen, setMenuOpen] = useState(false);
   const index = useMemo(() => buildCategoryIndex(categories), [categories]);
   const allProductsActive = activeId == null && !searchParams.get("liste");
-  const hrefFor = (category: CategoryRef) =>
-    withListingQuery(ROUTES.category(category.slug || String(category.id)), searchParams);
+  const hrefFor = (category: CategoryRef) => {
+    const raw = withListingQuery(ROUTES.category(category.slug || String(category.id)), searchParams);
+    return demoNav ? demoNav.resolveHref(raw) : raw;
+  };
+  const allProductsHref = demoNav
+    ? demoNav.resolveHref(withListingQuery(ROUTES.search, searchParams))
+    : withListingQuery(ROUTES.search, searchParams);
 
   return (
     <aside className="lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto">
-      <div className="lg:border-0">
+      <div className="rounded-[var(--radius-card)] border border-border bg-card p-1 lg:p-2">
         <button
           type="button"
           className="flex min-h-11 w-full items-center justify-between px-4 py-3 text-sm font-semibold text-foreground lg:hidden"
@@ -41,10 +50,12 @@ export function CategoryTreeNav({ categories, activeId, isLoading, isError }: Ca
             {LABELS.categories}
           </p>
           <Link
-            href={withListingQuery(ROUTES.search, searchParams)}
-            className={`mb-1 flex min-h-10 items-center rounded-lg px-3 text-sm font-semibold hover:bg-muted ${
-              allProductsActive ? "text-primary" : "text-foreground"
-            }`}
+            href={allProductsHref}
+            prefetch={linkPrefetch}
+            className={cn(
+              "mb-1 flex min-h-10 items-center rounded-[var(--radius-btn)] px-3 text-sm font-semibold transition-colors hover:bg-muted/60",
+              allProductsActive ? "catalog-nav-link--active" : "text-foreground",
+            )}
           >
             {LABELS.allProducts}
           </Link>

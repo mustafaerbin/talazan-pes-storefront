@@ -1,5 +1,5 @@
 import { StoreLayoutShell } from "@/components/layout/store-layout-shell";
-import { Breadcrumbs } from "@/components/layout/breadcrumbs";
+import { InformationPageShell } from "@/components/content/information-page-shell";
 import { ContactForm } from "@/modules/content/contact-form";
 import { ContentPage } from "@/modules/content/content-page";
 import { LABELS, PAGE_SLUGS, ROUTES } from "@/config/constants";
@@ -26,17 +26,14 @@ export default async function ContactPage() {
 
   return (
     <StoreLayoutShell>
-      <div className="mx-auto max-w-4xl space-y-8">
-        <Breadcrumbs items={[{ label: LABELS.contact }]} />
-        <div className="space-y-2">
-          <h1 className="text-3xl font-bold">{LABELS.contactUs}</h1>
-          {config?.ayarlar?.iletisimEmail && (
-            <p className="text-muted-foreground">{config.ayarlar.iletisimEmail}</p>
-          )}
-        </div>
+      <InformationPageShell
+        title={LABELS.contactUs}
+        description={config?.ayarlar?.iletisimEmail || undefined}
+        breadcrumbLabel={LABELS.contact}
+      >
         {page && <ContentPage page={page} />}
-        <ContactForm />
-      </div>
+        <ContactForm email={config?.ayarlar?.iletisimEmail} phone={config?.ayarlar?.iletisimTelefon} />
+      </InformationPageShell>
     </StoreLayoutShell>
   );
 }

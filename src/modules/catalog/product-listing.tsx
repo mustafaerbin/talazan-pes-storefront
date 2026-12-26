@@ -3,14 +3,11 @@
 import { useCallback, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { SlidersHorizontal, X } from "lucide-react";
-import { CategoryTreeNav } from "@/components/catalog/category-tree-nav";
-import { InfiniteProductGrid } from "@/components/catalog/infinite-product-grid";
-import { ListingFilters } from "@/components/catalog/listing-filters";
-import { Breadcrumbs } from "@/components/layout/breadcrumbs";
+import { CatalogPageFrame } from "@/components/layout/catalog-page-frame";
+import { CatalogListingShell } from "@/modules/catalog/catalog-listing-shell";
 import { ProductGridSkeleton } from "@/components/ui/skeleton-loaders";
 import Link from "next/link";
-import { DEFAULT_PAGE_SIZE, LABELS, ROUTES, SORT_OPTIONS } from "@/config/constants";
+import { DEFAULT_PAGE_SIZE, LABELS, ROUTES } from "@/config/constants";
 import { useFirmaId } from "@/hooks/use-firma-id";
 import { useAddToCart } from "@/hooks/use-add-to-cart";
 import { useInfiniteProducts, type ProductListMode } from "@/hooks/use-infinite-products";
@@ -34,6 +31,7 @@ export function ProductListing({ initialFilters = {}, initialCategories, title }
 
   const liste = searchParams.get("liste");
   const showBrands = liste === "markalar";
+  const searchQuery = searchParams.get("q")?.trim();
   const pageTitle =
     liste === "yeni"
       ? LABELS.newArrivals
@@ -43,7 +41,9 @@ export function ProductListing({ initialFilters = {}, initialCategories, title }
           ? LABELS.discountedProducts
           : liste === "markalar"
             ? LABELS.brands
-            : title;
+            : searchQuery
+              ? `"${searchQuery}" için sonuçlar`
+              : title ?? (pathname === ROUTES.search ? LABELS.allProducts : undefined);
 
   const listMode: ProductListMode =
     liste === "indirimli" ? "discounted" : liste === "yeni" ? "newest" : "default";
@@ -61,7 +61,12 @@ export function ProductListing({ initialFilters = {}, initialCategories, title }
       liste === "yeni"
         ? "id,desc"
         : (searchParams.get("siralama") ?? initialFilters.siralama ?? "satisTutari,desc"),
-    stoktaVar: searchParams.get("stoktaVar") === "true" ? true : initialFilters.stoktaVar,
+    stoktaVar:
+      searchParams.get("stoktaVar") === "true"
+        ? true
+        : searchParams.get("stoktaVar") === "false"
+          ? false
+          : initialFilters.stoktaVar,
     minFiyat: searchParams.get("minFiyat")
       ? Number(searchParams.get("minFiyat"))
       : initialFilters.minFiyat,
@@ -81,10 +86,11 @@ export function ProductListing({ initialFilters = {}, initialCategories, title }
     void productsQuery.fetchNextPage();
   }, [productsQuery.hasNextPage, productsQuery.isFetching, productsQuery.fetchNextPage]);
 
+  const markaIdFilter = filters.markaId;
   const { data: brands = [], isLoading: brandsLoading } = useQuery({
     queryKey: ["brands", firmaId],
     queryFn: () => storeService.getBrands(firmaId),
-    enabled: showBrands,
+    enabled: showBrands || markaIdFilter != null,
   });
 
   const products = productsQuery.products;
@@ -148,9 +154,17 @@ export function ProductListing({ initialFilters = {}, initialCategories, title }
   if (liste === "indirimli" && !title?.includes("İndirim")) {
     activeChips.push({ label: "İndirimli", onRemove: () => updateParam("liste", "") });
   }
+  if (filters.stoktaVar) {
+    activeChips.push({ label: LABELS.inStock, onRemove: () => updateParam("stoktaVar", "") });
+  }
+  if (markaIdFilter != null) {
+    const markaName = brands.find((brand) => brand.id === markaIdFilter)?.isim ?? `Marka #${markaIdFilter}`;
+    activeChips.push({ label: markaName, onRemove: () => updateParam("markaId", "") });
+  }
 
   return (
-    <div className="space-y-6">
+    <CatalogPageFrame>
+    <div className="min-w-0 max-w-full space-y-6">
       {showBrands && pageTitle && <h1 className="text-2xl font-semibold tracking-tight">{pageTitle}</h1>}
 
       {showBrands ? (
@@ -172,115 +186,24 @@ export function ProductListing({ initialFilters = {}, initialCategories, title }
           </div>
         )
       ) : (
-      <div className="grid items-start gap-8 lg:grid-cols-[220px_minmax(0,1fr)]">
-        <div className="hidden lg:block">
-          <CategoryTreeNav
-            categories={categories}
-            activeId={filters.kategoriId}
-            isLoading={categoriesLoading}
-            isError={categoriesError}
-          />
-        </div>
-
-        <div className="min-w-0 space-y-5">
-          {categoryCrumbs.length > 0 && (
-            <Breadcrumbs
-              items={categoryCrumbs.map((category, index) => ({
-                label: category.isim,
-                href:
-                  index < categoryCrumbs.length - 1
-                    ? withListingQuery(ROUTES.category(category.slug || String(category.id)), searchParams)
-                    : undefined,
-              }))}
-            />
-          )}
-          {pageTitle && <h1 className="text-2xl font-semibold tracking-tight md:text-[1.75rem]">{pageTitle}</h1>}
-          {subcategories.length > 0 && (
-            <ul className="flex flex-wrap gap-2">
-              {subcategories.map((category) => (
-                <li key={category.id}>
-                  <Link
-                    href={withListingQuery(ROUTES.category(category.slug || String(category.id)), searchParams)}
-                    title={category.isim}
-                    className="inline-flex rounded-md border border-border px-3 py-1.5 text-sm hover:bg-secondary"
-                  >
-                    {category.isim}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-
-          <div className="flex flex-wrap items-center gap-3">
-            <p className="text-sm text-muted-foreground">
-              {productsQuery.isLoading ? LABELS.loading : `${resultCount} ürün`}
-            </p>
-            <button
-              type="button"
-              className="inline-flex h-9 items-center gap-2 rounded-md border border-border px-3 text-sm lg:hidden"
-              onClick={() => setFiltersOpen(true)}
-            >
-              <SlidersHorizontal className="size-4" />
-              Filtrele
-            </button>
-            <select
-              aria-label={LABELS.sortBy}
-              className="ml-auto h-9 rounded-md border border-border bg-background px-3 text-sm"
-              defaultValue={filters.siralama}
-              onChange={(event) => updateParam("siralama", event.target.value)}
-            >
-              {SORT_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          {activeChips.length > 0 && (
-            <div className="flex flex-wrap items-center gap-2">
-              {activeChips.map((chip) => (
-                <button
-                  key={chip.label}
-                  type="button"
-                  onClick={chip.onRemove}
-                  className="inline-flex items-center gap-1 rounded-md bg-secondary px-2.5 py-1 text-sm"
-                >
-                  {chip.label}
-                  <X className="size-3.5" />
-                </button>
-              ))}
-              <button type="button" className="inline-flex items-center gap-1 text-sm text-muted-foreground" onClick={clearFilters}>
-                Temizle <X className="size-3.5" />
-              </button>
-            </div>
-          )}
-
-          <InfiniteProductGrid
-            products={products}
-            isLoading={productsQuery.isLoading}
-            isError={productsQuery.isError}
-            isFetchingNextPage={productsQuery.isFetchingNextPage}
-            hasNextPage={productsQuery.hasNextPage}
-            onLoadMore={loadMore}
-            onRetry={() => void productsQuery.refetch()}
-            onAddToCart={(product) => addProduct(product)}
-          />
-        </div>
-      </div>
-      )}
-
-      <ListingFilters
-        open={filtersOpen}
-        onClose={() => setFiltersOpen(false)}
+      <CatalogListingShell
         categories={categories}
+        products={products}
+        pageTitle={pageTitle ?? LABELS.allProducts}
+        pageDescription={activeCategory?.aciklama}
+        resultCount={resultCount}
         activeCategoryId={filters.kategoriId}
+        sortValue={filters.siralama ?? "satisTutari,desc"}
+        activeChips={activeChips}
+        onSortChange={(value) => updateParam("siralama", value)}
+        onClearFilters={clearFilters}
+        filtersOpen={filtersOpen}
+        onFiltersOpenChange={setFiltersOpen}
         minFiyat={filters.minFiyat}
         maxFiyat={filters.maxFiyat}
         discounted={liste === "indirimli"}
-        resultCount={resultCount}
-        onClear={clearFilters}
-        onApply={({ kategoriId, minFiyat, maxFiyat, discounted }) => {
+        stoktaVar={Boolean(filters.stoktaVar)}
+        onApplyFilters={({ kategoriId, minFiyat, maxFiyat, discounted, stoktaVar }) => {
           replaceParams((params) => {
             if (kategoriId) params.set("kategoriId", kategoriId);
             else params.delete("kategoriId");
@@ -288,11 +211,35 @@ export function ProductListing({ initialFilters = {}, initialCategories, title }
             else params.delete("minFiyat");
             if (maxFiyat) params.set("maxFiyat", maxFiyat);
             else params.delete("maxFiyat");
+            if (stoktaVar) params.set("stoktaVar", "true");
+            else params.delete("stoktaVar");
             if (discounted) params.set("liste", "indirimli");
             else if (params.get("liste") === "indirimli") params.delete("liste");
           });
         }}
+        isLoading={productsQuery.isLoading}
+        isError={productsQuery.isError}
+        isFetchingNextPage={productsQuery.isFetchingNextPage}
+        hasNextPage={productsQuery.hasNextPage}
+        onLoadMore={loadMore}
+        onRetry={() => void productsQuery.refetch()}
+        onAddToCart={(product) => addProduct(product)}
+        categoriesLoading={categoriesLoading}
+        categoriesError={categoriesError}
+        breadcrumbs={categoryCrumbs.map((category, index) => ({
+          label: category.isim,
+          href:
+            index < categoryCrumbs.length - 1
+              ? withListingQuery(ROUTES.category(category.slug || String(category.id)), searchParams)
+              : undefined,
+        }))}
+        subcategoryLinks={subcategories.map((category) => ({
+          href: withListingQuery(ROUTES.category(category.slug || String(category.id)), searchParams),
+          label: category.isim,
+        }))}
       />
+      )}
     </div>
+    </CatalogPageFrame>
   );
 }

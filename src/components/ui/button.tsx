@@ -11,7 +11,7 @@ const buttonVariants = cva(
         default:
           "bg-primary text-primary-foreground hover:bg-primary/90 active:bg-primary/80",
         destructive:
-          "bg-primary text-primary-foreground hover:bg-primary/90",
+          "bg-destructive text-destructive-foreground hover:bg-destructive/90 active:bg-destructive/80",
         outline:
           "border border-brand-secondary bg-transparent text-foreground hover:bg-secondary",
         secondary:
@@ -23,7 +23,7 @@ const buttonVariants = cva(
         default: "h-10 px-4 py-2 rounded-[var(--radius-btn)]",
         sm: "h-9 rounded-[var(--radius-btn)] px-3 text-xs",
         lg: "h-12 rounded-[var(--radius-btn)] px-6 text-sm",
-        icon: "size-10 rounded-[var(--radius-btn)]",
+        icon: "size-11 rounded-[var(--radius-btn)]",
       },
     },
     defaultVariants: {

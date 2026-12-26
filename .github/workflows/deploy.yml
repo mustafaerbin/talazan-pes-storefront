@@ -45,6 +45,8 @@ jobs:
           build-args: |
             NEXT_PUBLIC_API_URL=${{ secrets.NEXT_PUBLIC_API_URL || 'http://talazan-pes-server:8080/api' }}
             API_INTERNAL_URL=${{ secrets.API_INTERNAL_URL || 'http://talazan-pes-server:8080/api' }}
+            NEXT_PUBLIC_HOME_BUILDER_PARENT_ORIGINS=${{ secrets.NEXT_PUBLIC_HOME_BUILDER_PARENT_ORIGINS || 'https://pes.talazan.com.tr https://ramazonsoft.com.tr https://www.ramazonsoft.com.tr' }}
+            HOME_BUILDER_FRAME_ANCESTORS=${{ secrets.HOME_BUILDER_FRAME_ANCESTORS || 'https://pes.talazan.com.tr https://ramazonsoft.com.tr https://www.ramazonsoft.com.tr' }}
           cache-from: type=registry,ref=ghcr.io/${{ secrets.GHCR_USERNAME }}/talazan-storefront:buildcache
           cache-to: type=registry,ref=ghcr.io/${{ secrets.GHCR_USERNAME }}/talazan-storefront:buildcache,mode=max
 
@@ -70,4 +72,6 @@ jobs:
               --network root_my_network \
               -p 3000:3000 \
               -e API_INTERNAL_URL=${{ secrets.API_INTERNAL_URL || 'http://talazan-pes-server:8080/api' }} \
+              -e NEXT_PUBLIC_HOME_BUILDER_PARENT_ORIGINS=${{ secrets.NEXT_PUBLIC_HOME_BUILDER_PARENT_ORIGINS || 'https://pes.talazan.com.tr https://ramazonsoft.com.tr https://www.ramazonsoft.com.tr' }} \
+              -e HOME_BUILDER_FRAME_ANCESTORS=${{ secrets.HOME_BUILDER_FRAME_ANCESTORS || 'https://pes.talazan.com.tr https://ramazonsoft.com.tr https://www.ramazonsoft.com.tr' }} \
               ghcr.io/${{ secrets.GHCR_USERNAME }}/talazan-storefront:${{ steps.vars.outputs.sha_short }}

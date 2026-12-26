@@ -1,7 +1,8 @@
 "use client";
 
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
-import { applyThemeVars, resolveThemeCode, type ThemeDefinition, themes } from "@/themes/registry";
+import { applyThemeVars, resolveThemeCode, themes, type ThemeDefinition } from "@/themes/registry";
+import { presentationForTheme } from "@/themes/theme-presentation";
 import type { ThemeCode } from "@/types/api";
 
 interface StoreThemeContextValue {
@@ -49,12 +50,24 @@ export function StoreThemeProvider({
       root.style.setProperty(key, value);
     });
 
+    root.dataset.theme = themeCode;
     root.classList.remove("theme-dark-override", "dark");
-  }, [cssVars]);
+  }, [cssVars, themeCode]);
 
   return (
     <StoreThemeContext.Provider value={{ themeCode, theme, cssVars, setThemeCode }}>
-      {children}
+      <div
+        className="store-presentation-root min-h-screen"
+        data-theme={themeCode}
+        data-header-variant={theme.presentation.header.layout}
+        data-hero-variant={theme.presentation.hero.layout}
+        data-category-variant={theme.presentation.category.layout}
+        data-product-card-variant={theme.presentation.productCard.layout}
+        data-footer-variant={theme.presentation.footer.layout}
+        data-nav-architecture={theme.presentation.shell.nav}
+      >
+        {children}
+      </div>
     </StoreThemeContext.Provider>
   );
 }
@@ -65,4 +78,17 @@ export function useStoreTheme() {
     throw new Error("useStoreTheme must be used within StoreThemeProvider");
   }
   return context;
+}
+
+/** Sunum sözleşmesi; sağlayıcı dışında modern varsayılan. */
+export function useThemePresentation() {
+  const context = useContext(StoreThemeContext);
+  if (!context) return presentationForTheme("modern");
+  return context.theme.presentation;
+}
+
+/** Aktif tema kodu; sağlayıcı dışında modern varsayılan. */
+export function useThemeCode(): ThemeCode {
+  const context = useContext(StoreThemeContext);
+  return context?.themeCode ?? "modern";
 }

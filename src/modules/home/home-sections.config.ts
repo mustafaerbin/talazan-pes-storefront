@@ -1,44 +1,23 @@
-import type { HomeSection } from "@/types/api";
+export {
+  DEFAULT_HOME_SECTIONS,
+  resolveHomeSections,
+  type HomeSectionsResolution,
+} from "@/lib/home-sections";
 
-export const DEFAULT_HOME_SECTIONS: HomeSection[] = [
-  {
-    id: "hero",
-    type: "hero",
-    aktif: true,
-    siraNo: 1,
-  },
-  {
-    id: "categories",
-    type: "categories",
-    aktif: true,
-    siraNo: 2,
-  },
-  {
-    id: "featured",
-    type: "product_carousel",
-    baslik: "Ürünleri keşfedin",
-    altBaslik: "Mağaza seçkisi.",
-    aktif: true,
-    siraNo: 3,
-    ayarlar: { source: "featured", limit: 8 },
-  },
-  {
-    id: "features",
-    type: "features",
-    aktif: true,
-    siraNo: 4,
-  },
-];
+import { resolveHomeSections } from "@/lib/home-sections";
+import type { StoreConfigDto } from "@/types/api";
 
-export function parseHomeSectionsFromConfig(ekAyarlar?: string): HomeSection[] {
-  if (!ekAyarlar) return DEFAULT_HOME_SECTIONS;
-  try {
-    const parsed = JSON.parse(ekAyarlar) as { anasayfaBolumleri?: HomeSection[] };
-    if (parsed.anasayfaBolumleri?.length) {
-      return [...parsed.anasayfaBolumleri].sort((a, b) => a.siraNo - b.siraNo);
-    }
-  } catch {
-    // ignore
+/** @deprecated `resolveHomeSections(config)` kullanın */
+export function parseHomeSectionsFromConfig(configOrEkAyarlar?: StoreConfigDto | string) {
+  if (typeof configOrEkAyarlar === "string") {
+    return resolveHomeSections({
+      firmaId: 0,
+      firmaIsim: "",
+      header: { ekAyarlar: configOrEkAyarlar },
+    }).sections;
   }
-  return DEFAULT_HOME_SECTIONS;
+  if (configOrEkAyarlar) {
+    return resolveHomeSections(configOrEkAyarlar).sections;
+  }
+  return resolveHomeSections({ firmaId: 0, firmaIsim: "" }).sections;
 }

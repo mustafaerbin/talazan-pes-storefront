@@ -7,6 +7,7 @@ import type {
   FirmaSiparisDto,
   FirmaUrunDto,
   ProductFilters,
+  StoreHomepageYorumDto,
   SiteSayfaDto,
   StoreConfigDto,
   StoreSiparisSonucDto,
@@ -86,6 +87,29 @@ export const storeService = {
     const { data } = await apiClient.get<AppPageResponse<FirmaUrunDto[]>>(`${STORE_BASE}/products/featured`, {
       params: { firmaId, limit },
     });
+    return unwrapList(data);
+  },
+
+  async getProductsByIds(firmaId: number, ids: number[]): Promise<FirmaUrunDto[]> {
+    if (!ids.length) return [];
+    const { data } = await apiClient.get<AppPageResponse<FirmaUrunDto[]>>(`${STORE_BASE}/products/by-ids`, {
+      params: { firmaId, ids: ids.join(",") },
+    });
+    return unwrapList(data);
+  },
+
+  async getHomepageReviews(firmaId: number, limit = 8): Promise<StoreHomepageYorumDto[]> {
+    const { data } = await apiClient.get<AppPageResponse<StoreHomepageYorumDto[]>>(`${STORE_BASE}/reviews`, {
+      params: { firmaId, limit },
+    });
+    return unwrapList(data);
+  },
+
+  async getFaq(firmaId: number): Promise<{ id?: number; soru?: string; cevap?: string; siraNo?: number }[]> {
+    const { data } = await apiClient.get<AppPageResponse<{ id?: number; soru?: string; cevap?: string; siraNo?: number }[]>>(
+      `${STORE_BASE}/faq`,
+      { params: { firmaId } },
+    );
     return unwrapList(data);
   },
 

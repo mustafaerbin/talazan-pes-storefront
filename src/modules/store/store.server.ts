@@ -2,9 +2,20 @@ import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import { storeService } from "@/services/store.service";
 import { resolveFirmaId } from "@/lib/tenant";
-import type { FirmaUrunDto, HomeProductPools, StoreConfigDto } from "@/types/api";
+import { resolveHomeSections } from "@/lib/home-sections";
+import { boundedLimit, isSupportedProductSource } from "@/lib/home-section-contract";
+import type {
+  FirmaUrunDto,
+  HomeProductPools,
+  HomeSection,
+  HomepageSectionData,
+  StoreConfigDto,
+} from "@/types/api";
+import { STORE_CONFIG_CACHE_POLICY } from "@/modules/store/store-config-cache-policy";
 
 const STORE_CACHE_TTL_SECONDS = 60;
+
+export { STORE_CONFIG_CACHE_POLICY };
 
 function withDiscount(products: FirmaUrunDto[]): FirmaUrunDto[] {
   return products.filter(
@@ -26,27 +37,21 @@ function buildProductPools(
   return {
     featured: unique(featured),
     newArrivals: unique(catalog),
-    bestSellers: unique([...featured, ...catalog]),
+    bestSellers: [],
     discounted: unique(discounted),
-    trending: unique(catalog).slice(0, 12),
-    recommended: unique([...featured].reverse()),
-    flashSale: unique(discounted).slice(0, 10),
+    trending: [],
+    recommended: [],
+    flashSale: [],
   };
 }
 
 function fallbackConfig(firmaId: number): StoreConfigDto {
   return {
     firmaId,
-    firmaIsim: "Talazan Mağaza",
+    firmaIsim: "Mağaza",
     aktifTemaKodu: "modern",
   };
 }
-
-const loadStoreConfig = unstable_cache(
-  async (firmaId: number) => storeService.getConfig(firmaId),
-  ["store-config"],
-  { revalidate: STORE_CACHE_TTL_SECONDS },
-);
 
 const loadStoreCategories = unstable_cache(
   async (firmaId: number) => storeService.getCategories(firmaId),
@@ -98,7 +103,7 @@ const loadFaviconDataUrl = unstable_cache(
 
 export const getStoreConfig = cache(async (firmaId?: number) => {
   const id = firmaId ?? (await resolveFirmaId());
-  return loadStoreConfig(id);
+  return storeService.getConfig(id);
 });
 
 export const getStoreCategories = cache(async (firmaId?: number) => {
@@ -138,6 +143,80 @@ export const getStoreData = cache(async (firmaId?: number) => {
   ]);
 
   const productPools = buildProductPools(featured, catalog);
+  const { sections } = resolveHomeSections(config);
+  const sectionData = await loadHomepageSectionData(id, sections).catch(() => emptySectionData());
 
-  return { config, categories, brands, featured, productPools, firmaId: id };
+  return { config, categories, brands, featured, productPools, firmaId: id, sectionData };
 });
+
+function emptySectionData(): HomepageSectionData {
+  return { reviews: [], productsBySection: {} };
+}
+
+export async function loadHomepageSectionData(
+  firmaId: number,
+  sections: HomeSection[],
+): Promise<HomepageSectionData> {
+  const productsBySection: Record<string, FirmaUrunDto[]> = {};
+  const tasks: Promise<void>[] = [];
+  let reviews: HomepageSectionData["reviews"] = [];
+
+  if (sections.some((section) => section.aktif && section.type === "reviews")) {
+    const limit = Math.max(
+      ...sections.filter((s) => s.type === "reviews").map((s) => boundedLimit(s, 6)),
+      6,
+    );
+    tasks.push(
+      storeService
+        .getHomepageReviews(firmaId, Math.min(24, limit))
+        .then((rows) => {
+          reviews = rows;
+        })
+        .catch(() => {
+          reviews = [];
+        }),
+    );
+  }
+
+  for (const section of sections) {
+    if (!section.aktif || (section.type !== "product_carousel" && section.type !== "featured")) {
+      continue;
+    }
+    const source = (section.ayarlar?.source as string | undefined) ?? "featured";
+    const limit = boundedLimit(section, 8);
+    if (source === "manual") {
+      const ids = Array.isArray(section.ayarlar?.productIds)
+        ? (section.ayarlar?.productIds as unknown[]).map(Number).filter((id) => Number.isFinite(id))
+        : [];
+      tasks.push(
+        storeService
+          .getProductsByIds(firmaId, ids.slice(0, 24))
+          .then((items) => {
+            productsBySection[section.id] = items.slice(0, limit);
+          })
+          .catch(() => {
+            productsBySection[section.id] = [];
+          }),
+      );
+    } else if (source === "category") {
+      const kategoriId = Number(section.ayarlar?.kategoriId);
+      if (Number.isFinite(kategoriId)) {
+        tasks.push(
+          storeService
+            .getProducts(firmaId, { kategoriId, page: 0, size: limit })
+            .then((result) => {
+              productsBySection[section.id] = result.items.slice(0, limit);
+            })
+            .catch(() => {
+              productsBySection[section.id] = [];
+            }),
+        );
+      }
+    } else if (!isSupportedProductSource(source) && source !== "featured") {
+      productsBySection[section.id] = [];
+    }
+  }
+
+  await Promise.all(tasks);
+  return { reviews, productsBySection };
+}

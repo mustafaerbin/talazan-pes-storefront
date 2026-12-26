@@ -60,11 +60,26 @@ export const apiClient = axios.create({
   timeout: 30000,
 });
 
-apiClient.interceptors.request.use((config: InternalAxiosRequestConfig) => {
+apiClient.interceptors.request.use(async (config: InternalAxiosRequestConfig) => {
   config.baseURL = env.apiUrl;
   const auth = getAuthStorage();
   if (auth?.accessToken) {
     config.headers.Authorization = `Bearer ${auth.accessToken}`;
+  }
+  if (typeof window === "undefined") {
+    try {
+      const { headers } = await import("next/headers");
+      const h = await headers();
+      const host = (h.get("x-talazan-verified-host") ?? h.get("x-forwarded-host") ?? h.get("host") ?? "")
+        .split(",")[0]
+        ?.trim();
+      if (host) {
+        config.headers.set("X-Talazan-Store-Host", host);
+        config.headers.set("Host", host);
+      }
+    } catch {
+      // headers() is unavailable outside a request.
+    }
   }
   return config;
 });

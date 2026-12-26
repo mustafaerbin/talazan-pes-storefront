@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { StoreLayoutShell } from "@/components/layout/store-layout-shell";
-import { Breadcrumbs } from "@/components/layout/breadcrumbs";
+import { InformationPageShell } from "@/components/content/information-page-shell";
 import { ContentPage } from "@/modules/content/content-page";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { LABELS, PAGE_SLUGS, ROUTES } from "@/config/constants";
@@ -58,12 +58,13 @@ export default async function BlogPage() {
 
   return (
     <StoreLayoutShell>
-      <div className="mx-auto max-w-4xl space-y-8">
-        <Breadcrumbs items={[{ label: LABELS.blog }]} />
-        <h1 className="text-3xl font-bold">{LABELS.blog}</h1>
+      <InformationPageShell title={LABELS.blog} breadcrumbLabel={LABELS.blog} className="max-w-4xl">
         {page?.baslik && !page.icerik?.startsWith("[") && page.icerik && (
           <ContentPage page={page} />
         )}
+        {posts.length === 0 ? (
+          <p className="text-muted-foreground">Henüz yayınlanmış blog yazısı yok.</p>
+        ) : (
         <div className="grid gap-6 md:grid-cols-2">
           {posts.map((post) => (
             <Link key={post.slug} href={ROUTES.blogPost(post.slug)}>
@@ -85,7 +86,8 @@ export default async function BlogPage() {
             </Link>
           ))}
         </div>
-      </div>
+        )}
+      </InformationPageShell>
     </StoreLayoutShell>
   );
 }

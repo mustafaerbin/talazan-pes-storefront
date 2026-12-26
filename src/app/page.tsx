@@ -1,6 +1,6 @@
 import { StoreLayoutShell } from "@/components/layout/store-layout-shell";
 import { HomeSections } from "@/modules/home/home-sections";
-import { parseHomeSectionsFromConfig } from "@/modules/home/home-sections.config";
+import { resolveHomeSections } from "@/lib/home-sections";
 import { getStoreData } from "@/modules/store/store.server";
 import { getRequestSiteUrl, resolveFirmaId } from "@/lib/tenant";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -18,8 +18,8 @@ export async function generateMetadata() {
 
 export default async function HomePage() {
   const firmaId = await resolveFirmaId();
-  const { config, categories, brands, productPools } = await getStoreData(firmaId);
-  const sections = parseHomeSectionsFromConfig(config.header?.ekAyarlar);
+  const { config, categories, brands, productPools, sectionData } = await getStoreData(firmaId);
+  const { sections, explicitlyEmpty } = resolveHomeSections(config);
   const siteUrl = await getRequestSiteUrl();
 
   return (
@@ -29,9 +29,11 @@ export default async function HomePage() {
         firmaId={firmaId}
         config={config}
         sections={sections}
+        explicitlyEmpty={explicitlyEmpty}
         productPools={productPools}
         categories={categories}
         brands={brands}
+        sectionData={sectionData}
       />
     </StoreLayoutShell>
   );

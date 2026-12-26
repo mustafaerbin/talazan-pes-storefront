@@ -1,10 +1,11 @@
 "use client";
 
 import { create } from "zustand";
-import { persist } from "zustand/middleware";
+import { createJSONStorage, persist } from "zustand/middleware";
 import { getAuthStorage } from "@/api/client";
 import { authService } from "@/services/auth.service";
 import { ORDERS_STORAGE_KEY } from "@/config/constants";
+import { createTenantScopedStorage } from "@/lib/tenant-storage";
 import type { LocalOrder, SiteMusteriAuthResponseDto, SiteMusteriLoginDto, SiteMusteriRegisterDto } from "@/types/api";
 
 interface AuthUser {
@@ -90,6 +91,10 @@ export const useOrdersStore = create<OrdersState>()(
           orders: [order, ...state.orders],
         })),
     }),
-    { name: ORDERS_STORAGE_KEY, skipHydration: true },
+    {
+      name: ORDERS_STORAGE_KEY,
+      storage: createJSONStorage(() => createTenantScopedStorage(ORDERS_STORAGE_KEY)),
+      skipHydration: true,
+    },
   ),
 );

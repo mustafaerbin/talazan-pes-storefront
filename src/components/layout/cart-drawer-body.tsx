@@ -6,7 +6,7 @@ import { Minus, Plus, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LABELS, ROUTES } from "@/config/constants";
 import { useQuery } from "@tanstack/react-query";
-import { useCartStore } from "@/hooks/use-cart-store";
+import { useCommerceCart } from "@/hooks/use-commerce-cart";
 import { useFirmaId } from "@/hooks/use-firma-id";
 import { storeService } from "@/services/store.service";
 import { shippingMessage } from "@/lib/shipping";
@@ -25,9 +25,8 @@ function variantLine(item: CartItem): string | null {
 }
 
 export function CartDrawerBody({ onClose }: CartDrawerBodyProps) {
-  const items = useCartStore((s) => s.items);
-  const updateQuantity = useCartStore((s) => s.updateQuantity);
-  const removeItem = useCartStore((s) => s.removeItem);
+  const cart = useCommerceCart();
+  const { items, updateQuantity, removeItem } = cart;
   const itemCount = items.reduce((sum, i) => sum + i.adet, 0);
   const subtotal = items.reduce((sum, i) => sum + i.birimFiyat * i.adet, 0);
   const firmaId = useFirmaId();
@@ -40,7 +39,7 @@ export function CartDrawerBody({ onClose }: CartDrawerBodyProps) {
 
   return (
     <>
-      <header className="flex items-start justify-between px-5 py-5">
+      <header className="flex items-start justify-between border-b border-border px-5 py-5">
         <div>
           <h2 className="text-lg font-semibold">Sepetim {itemCount > 0 ? `(${itemCount})` : ""}</h2>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -71,7 +70,7 @@ export function CartDrawerBody({ onClose }: CartDrawerBodyProps) {
                   <Link
                     href={ROUTES.product(item.slug ?? String(item.urunId))}
                     onClick={onClose}
-                    className="relative size-16 shrink-0 overflow-hidden bg-secondary"
+                    className="product-media-surface relative size-16 shrink-0 overflow-hidden"
                   >
                     {item.resim ? (
                       <Image src={item.resim} alt={item.isim} fill sizes="64px" className="object-cover" />
@@ -89,7 +88,7 @@ export function CartDrawerBody({ onClose }: CartDrawerBodyProps) {
                       <button
                         type="button"
                         onClick={() => removeItem(item.urunId)}
-                        className="p-1 text-muted-foreground hover:text-foreground"
+                        className="flex size-11 items-center justify-center text-muted-foreground hover:text-foreground"
                         aria-label="Kaldır"
                       >
                         <Trash2 className="size-4" />
@@ -98,23 +97,23 @@ export function CartDrawerBody({ onClose }: CartDrawerBodyProps) {
                     {variant && <p className="mt-1 text-xs text-muted-foreground">{variant}</p>}
                     <div className="mt-3 flex items-center justify-between">
                       <p className="text-sm font-semibold">{formatPrice(item.birimFiyat)}</p>
-                      <div className="flex h-8 items-center border border-border">
+                      <div className="flex h-11 items-center rounded-md border border-border">
                         <button
                           type="button"
-                          className="flex size-8 items-center justify-center"
+                          className="flex size-11 items-center justify-center"
                           onClick={() => updateQuantity(item.urunId, item.adet - 1)}
                           aria-label="Azalt"
                         >
-                          <Minus className="size-3.5" />
+                          <Minus className="size-4" />
                         </button>
-                        <span className="w-6 text-center text-sm">{item.adet}</span>
+                        <span className="w-8 text-center text-sm tabular-nums">{item.adet}</span>
                         <button
                           type="button"
-                          className="flex size-8 items-center justify-center"
+                          className="flex size-11 items-center justify-center"
                           onClick={() => updateQuantity(item.urunId, item.adet + 1)}
                           aria-label="Artır"
                         >
-                          <Plus className="size-3.5" />
+                          <Plus className="size-4" />
                         </button>
                       </div>
                     </div>

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import type { FirmaUrunDto, SiteSayfaDto, StoreConfigDto } from "@/types/api";
+import { resolveStoreMediaUrl } from "@/lib/media-url";
 import { getRequestSiteUrl } from "@/lib/tenant";
 
 async function resolveSiteBase(siteUrl?: string): Promise<string> {
@@ -20,11 +21,14 @@ export async function buildStoreMetadata(
   const base = await resolveSiteBase(siteUrl);
   const seo = config?.seo;
   const ayarlar = config?.ayarlar;
-  const title = overrides?.title ?? seo?.metaTitle ?? ayarlar?.siteBaslik ?? config?.firmaIsim ?? "Talazan Mağaza";
+  const title = overrides?.title ?? seo?.metaTitle ?? ayarlar?.siteBaslik ?? config?.firmaIsim ?? "Mağaza";
   const description =
-    overrides?.description ?? seo?.metaDescription ?? ayarlar?.siteAciklama ?? "Premium e-ticaret mağazası";
+    overrides?.description ?? seo?.metaDescription ?? ayarlar?.siteAciklama ?? "Online alışveriş mağazası";
   const url = `${base}${overrides?.path ?? ""}`;
-  const image = overrides?.image ?? seo?.ogImageUrl ?? ayarlar?.logoUrl;
+  const rawImage = overrides?.image ?? seo?.ogImageUrl ?? ayarlar?.logoUrl;
+  const resolvedImage = rawImage ? resolveStoreMediaUrl(rawImage) ?? rawImage : undefined;
+  const image =
+    resolvedImage && resolvedImage.startsWith("/") ? `${base}${resolvedImage}` : resolvedImage;
 
   return {
     title,

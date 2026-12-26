@@ -14,14 +14,21 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
+import { LABELS, ROUTES } from "@/config/constants";
+import { useCommerceCart } from "@/hooks/use-commerce-cart";
+import { usePreviewFixture, assertPreviewBlocksMutation } from "@/lib/preview-fixture/preview-fixture-context";
 import {
+  previewSessionGet,
+  previewSessionRemove,
+  previewSessionSet,
   CHECKOUT_GUEST_KEY,
   CHECKOUT_IDEMPOTENCY_KEY,
   CHECKOUT_RESULT_KEY,
-  LABELS,
-  ROUTES,
-} from "@/config/constants";
-import { useCartStore } from "@/hooks/use-cart-store";
+} from "@/lib/preview-fixture/checkout-session";
+import { PREVIEW_FIXTURE_CHECKOUT_QUOTE } from "@/lib/preview-fixture/checkout-quote";
+import { checkoutPaytrAction } from "@/components/commerce/order-payment-status";
+import { bindCheckoutCartSnapshot, readCheckoutCartSnapshot, saveCheckoutCartSnapshot } from "@/modules/checkout/checkout-cart-lifecycle";
+import { COMMERCE_READY_ATTR } from "@/lib/preview-fixture/scenario-readiness";
 import { useAuthStore, useOrdersStore } from "@/hooks/use-auth-store";
 import { useFirmaId } from "@/hooks/use-firma-id";
 import { useSidePanelStore } from "@/hooks/use-side-panel-store";
@@ -34,6 +41,9 @@ import { cn } from "@/lib/utils";
 import { shippingMessage, shippingPolicyText } from "@/lib/shipping";
 import type { FirmaSiparisAdresDto, FirmaSiparisDto, SiteMusteriAdresDto, StoreSiparisSonucDto } from "@/types/api";
 import { toast } from "sonner";
+import { CheckoutProgress } from "@/components/commerce/checkout-progress";
+import { collectErrorMessages, CommerceErrorSummary } from "@/components/commerce/commerce-error-summary";
+import { PaymentMethodOptions } from "@/components/commerce/payment-method-options";
 
 const checkoutSchema = z
   .object({
@@ -97,11 +107,36 @@ function variantText(renk?: string, beden?: string) {
   return [renk, beden].filter(Boolean).join(" / ");
 }
 
-function idempotencyKey() {
-  const existing = sessionStorage.getItem(CHECKOUT_IDEMPOTENCY_KEY);
+function readStoredCheckoutResult(preview: ReturnType<typeof usePreviewFixture>): StoreSiparisSonucDto | null {
+  const raw = previewSessionGet(preview, CHECKOUT_RESULT_KEY);
+  if (!raw) return null;
+  try {
+    return JSON.parse(raw) as StoreSiparisSonucDto;
+  } catch {
+    return null;
+  }
+}
+
+function pendingPaytrCheckout(preview: ReturnType<typeof usePreviewFixture>): boolean {
+  const stored = readStoredCheckoutResult(preview);
+  if (!stored || stored.odemeYontemi !== "PAYTR") return false;
+  if (stored.odendi || stored.odemeDurum === "ODENDI") return false;
+  return stored.odemeDurum == null || stored.odemeDurum === "BEKLEMEDE" || stored.odemeDurum === "INCELEME";
+}
+
+function idempotencyKey(preview: ReturnType<typeof usePreviewFixture>) {
+  const existing = previewSessionGet(preview, CHECKOUT_IDEMPOTENCY_KEY);
   if (existing) return existing;
+  const snapshot = readCheckoutCartSnapshot(preview);
+  if (pendingPaytrCheckout(preview) && snapshot?.istemAnahtari) {
+    previewSessionSet(preview, CHECKOUT_IDEMPOTENCY_KEY, snapshot.istemAnahtari);
+    return snapshot.istemAnahtari;
+  }
+  if (pendingPaytrCheckout(preview)) {
+    throw new Error("Bekleyen kart ödemesi var. Yeni sipariş anahtarı üretilemez.");
+  }
   const key = crypto.randomUUID();
-  sessionStorage.setItem(CHECKOUT_IDEMPOTENCY_KEY, key);
+  previewSessionSet(preview, CHECKOUT_IDEMPOTENCY_KEY, key);
   return key;
 }
 
@@ -111,21 +146,26 @@ function FieldError({ message }: { message?: string }) {
 }
 
 function paymentStatus(order: StoreSiparisSonucDto) {
-  if (order.odendi) return "Ödendi";
+  if (order.odendi || order.odemeDurum === "ODENDI") return "Ödendi";
   if (order.odemeDurum === "KAPIDA_BEKLIYOR") return "Kapıda ödeme — henüz tahsil edilmedi";
+  if (order.odemeYontemi === "PAYTR" && order.odemeDurum === "BASARISIZ") return "Ödeme tamamlanamadı";
+  if (order.odemeYontemi === "PAYTR" && order.odemeDurum === "SURESI_DOLDU") return "Ödeme süresi doldu";
+  if (order.odemeYontemi === "PAYTR" && order.odemeDurum === "INCELEME") return "Ödeme sonucu inceleniyor";
   if (order.odemeYontemi === "PAYTR") return "Kart ödemesi bekleniyor";
   return "Ödeme bekleniyor — sipariş ödenmiş değil";
 }
 
 export function CheckoutView() {
+  const previewFixture = usePreviewFixture();
   const router = useRouter();
   const openLogin = useSidePanelStore((s) => s.openLogin);
   const openRegister = useSidePanelStore((s) => s.openRegister);
   const openAddress = useSidePanelStore((s) => s.openAddress);
   const adim = useSearchParams().get("adim");
   const firmaId = useFirmaId();
-  const items = useCartStore((s) => s.items);
-  const clearCart = useCartStore((s) => s.clearCart);
+  const commerceCart = useCommerceCart();
+  const items = commerceCart.items;
+  const clearCart = commerceCart.clearCart;
   const addOrder = useOrdersStore((s) => s.addOrder);
   const user = useAuthStore((s) => s.user);
   const isHydrated = useAuthStore((s) => s.isHydrated);
@@ -140,7 +180,7 @@ export function CheckoutView() {
   const { data: addresses, isSuccess: addressesReady } = useQuery({
     queryKey: ["addresses"],
     queryFn: () => accountService.getAddresses(),
-    enabled: !!user,
+    enabled: !!user && !previewFixture,
   });
 
   const form = useForm<CheckoutForm>({
@@ -180,15 +220,15 @@ export function CheckoutView() {
       return;
     }
     if (adim === "odeme" || adim === "teslimat") {
-      sessionStorage.setItem(CHECKOUT_GUEST_KEY, "1");
+      previewSessionSet(previewFixture, CHECKOUT_GUEST_KEY, "1");
       setGuest(true);
       setStep(adim === "odeme" ? "payment" : "delivery");
       return;
     }
-    sessionStorage.removeItem(CHECKOUT_GUEST_KEY);
+    previewSessionRemove(previewFixture, CHECKOUT_GUEST_KEY);
     setGuest(false);
     setStep("gate");
-  }, [adim, router, user]);
+  }, [adim, previewFixture, router, user]);
 
   const applySavedAddress = useCallback((address: SiteMusteriAdresDto) => {
     addressFilled.current = true;
@@ -247,15 +287,15 @@ export function CheckoutView() {
   const preview = useQuery({
     queryKey: ["checkout-preview", firmaId, items.map((item) => `${item.urunId}:${item.adet}:${item.birimFiyat}`).join("|")],
     queryFn: () => storeService.previewOrder(previewPayload!),
-    enabled: !!previewPayload && activeStep !== "gate",
+    enabled: !!previewPayload && activeStep !== "gate" && !previewFixture,
   });
 
   const storeConfig = useQuery({
     queryKey: ["store-config", firmaId],
     queryFn: () => storeService.getConfig(firmaId),
-    enabled: !!firmaId,
+    enabled: !!firmaId && !previewFixture,
   });
-  const paytrAktif = !!storeConfig.data?.paytrAktif;
+  const paytrAktif = previewFixture ? true : !!storeConfig.data?.paytrAktif;
 
   useEffect(() => {
     if (storeConfig.isSuccess && !paytrAktif && odemeYontemi === "PAYTR") {
@@ -263,7 +303,7 @@ export function CheckoutView() {
     }
   }, [odemeYontemi, paytrAktif, setValue, storeConfig.isSuccess]);
 
-  if (!isHydrated) return null;
+  if (!isHydrated && !previewFixture) return null;
 
   if (items.length === 0) {
     return (
@@ -276,7 +316,7 @@ export function CheckoutView() {
     );
   }
 
-  const quote = preview.data;
+  const quote = previewFixture ? PREVIEW_FIXTURE_CHECKOUT_QUOTE : preview.data;
   const total = quote?.toplam;
   const buttonLabel =
     activeStep === "delivery"
@@ -297,7 +337,7 @@ export function CheckoutView() {
 
   const continueAsGuest = () => {
     navIntent.current = "delivery";
-    sessionStorage.setItem(CHECKOUT_GUEST_KEY, "1");
+    previewSessionSet(previewFixture, CHECKOUT_GUEST_KEY, "1");
     setGuest(true);
     setStep("delivery");
     router.push(checkoutHref("teslimat"), { scroll: false });
@@ -305,7 +345,7 @@ export function CheckoutView() {
 
   const backToChoices = () => {
     navIntent.current = "gate";
-    sessionStorage.removeItem(CHECKOUT_GUEST_KEY);
+    previewSessionRemove(previewFixture, CHECKOUT_GUEST_KEY);
     setGuest(false);
     setStep("gate");
     router.replace(checkoutHref(), { scroll: false });
@@ -324,6 +364,11 @@ export function CheckoutView() {
   };
 
   const placeOrder = async (data: CheckoutForm) => {
+    if (assertPreviewBlocksMutation(previewFixture)) {
+      setSubmitError("Önizleme modunda sipariş gönderilemez.");
+      toast.error("Önizleme modunda sipariş gönderilemez.");
+      return;
+    }
     if (!quote || preview.isError) {
       setSubmitError(getApiErrorMessage(preview.error) || "Sipariş tutarı doğrulanamadı");
       return;
@@ -359,7 +404,7 @@ export function CheckoutView() {
     const payload: FirmaSiparisDto = {
       firmaId,
       odemeYontemi: data.odemeYontemi,
-      istemAnahtari: idempotencyKey(),
+      istemAnahtari: idempotencyKey(previewFixture),
       faturaTipi: data.faturaTipi,
       sirketUnvani: data.faturaTipi === "KURUMSAL" ? data.sirketUnvani : undefined,
       vergiNo: data.faturaTipi === "KURUMSAL" ? data.vergiNo?.replace(/\s/g, "") : undefined,
@@ -391,7 +436,21 @@ export function CheckoutView() {
       return;
     }
 
-    sessionStorage.setItem(CHECKOUT_RESULT_KEY, JSON.stringify(order));
+    const confirmedMethod = order.odemeYontemi ?? data.odemeYontemi;
+    if (confirmedMethod !== data.odemeYontemi) {
+      setSubmitError("Siparişin ödeme yöntemi formdaki seçimle uyuşmuyor. Sepetiniz korunuyor.");
+      toast.error("Ödeme yöntemi uyuşmuyor");
+      return;
+    }
+    const existingSnapshot = readCheckoutCartSnapshot(previewFixture);
+    if (!pendingPaytrCheckout(previewFixture) || !existingSnapshot) {
+      saveCheckoutCartSnapshot(previewFixture, {
+        istemAnahtari: payload.istemAnahtari ?? "",
+        items: items.map((item) => ({ urunId: item.urunId, adet: item.adet })),
+      });
+    }
+    previewSessionSet(previewFixture, CHECKOUT_RESULT_KEY, JSON.stringify(order));
+    bindCheckoutCartSnapshot(previewFixture, order.siparisNo);
     addOrder({
       siparisNo: order.siparisNo ?? "",
       tarih: new Date().toISOString(),
@@ -411,12 +470,37 @@ export function CheckoutView() {
         firmaUrunId: kalem.firmaUrunId ?? items[index]?.urunId,
       })),
     });
-    if (data.odemeYontemi === "PAYTR" && order.paytrIframeUrl) {
-      setPaytrIframeUrl(order.paytrIframeUrl);
-      return;
+    if (confirmedMethod === "PAYTR") {
+      const action = checkoutPaytrAction(order);
+      if (action === "show-iframe" && order.paytrIframeUrl) {
+        setPaytrIframeUrl(order.paytrIframeUrl);
+        return;
+      }
+      if (action === "keep-pending") {
+        setSubmitError("Ödeme oturumu hazırlanıyor veya devam ediyor. Sepetiniz korunuyor; kısa süre sonra tekrar deneyin.");
+        toast.message("Kart ödemesi bekleniyor");
+        return;
+      }
+      if (action === "failed-retry") {
+        previewSessionRemove(previewFixture, CHECKOUT_IDEMPOTENCY_KEY);
+        setSubmitError("Kart ödemesi tamamlanamadı. Sepetiniz duruyor; yeniden deneyebilirsiniz.");
+        toast.error("Ödeme tamamlanamadı");
+        return;
+      }
+      if (action === "expired-retry") {
+        previewSessionRemove(previewFixture, CHECKOUT_IDEMPOTENCY_KEY);
+        setSubmitError("Ödeme süresi doldu. Sepetiniz duruyor; yeni bir ödeme denemesi başlatabilirsiniz.");
+        toast.error("Ödeme süresi doldu");
+        return;
+      }
+      if (action === "review") {
+        setSubmitError("Ödeme sonucu inceleniyor. Sepetiniz korunuyor; ikinci bir tahsilat başlatılmadı.");
+        toast.message("Ödeme sonucu inceleniyor");
+        return;
+      }
     }
-    sessionStorage.removeItem(CHECKOUT_IDEMPOTENCY_KEY);
-    sessionStorage.removeItem(CHECKOUT_GUEST_KEY);
+    previewSessionRemove(previewFixture, CHECKOUT_IDEMPOTENCY_KEY);
+    previewSessionRemove(previewFixture, CHECKOUT_GUEST_KEY);
     clearCart();
     router.push(ROUTES.orderConfirmation);
   };
@@ -503,10 +587,22 @@ export function CheckoutView() {
     );
   }
 
+  const fieldErrors = collectErrorMessages(errors);
+  const commerceReady =
+    activeStep === "payment" ? "checkout-payment" : activeStep === "delivery" ? "checkout-delivery" : "checkout-gate";
+
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="grid gap-8 pb-24 lg:grid-cols-[1fr_360px] lg:pb-0">
+    <form
+      onSubmit={handleSubmit(onSubmit)}
+      className="grid gap-8 pb-24 lg:grid-cols-[1fr_360px] lg:pb-0"
+      {...(previewFixture ? { [COMMERCE_READY_ATTR]: commerceReady } : {})}
+    >
       <div className="lg:col-span-2">
         <h1 className="text-3xl font-bold">{LABELS.checkout}</h1>
+        <CheckoutProgress active={activeStep === "payment" ? "payment" : "delivery"} />
+        {(fieldErrors.length > 0 || submitError) && (
+          <CommerceErrorSummary messages={[...fieldErrors, submitError ?? ""].filter(Boolean)} />
+        )}
         <p className="mt-2 text-sm text-muted-foreground">
           {user ? `${user.ad} ${user.soyad}` : guest ? "Misafir sipariş" : "Teslimat bilgileri"}
         </p>
@@ -709,35 +805,7 @@ export function CheckoutView() {
               <CardTitle>Ödeme yöntemi</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              <label className="flex cursor-pointer gap-3 rounded-[var(--radius-card)] border border-border p-4">
-                <input type="radio" value="HAVALE_EFT" {...register("odemeYontemi")} />
-                <span>
-                  <span className="block font-semibold">Havale / EFT</span>
-                  <span className="mt-1 block text-sm text-muted-foreground">
-                    Sipariş ödeme onayına alınır. Ödeme gelene kadar ödenmiş sayılmaz. Kart bilgisi istenmez.
-                  </span>
-                </span>
-              </label>
-              <label className="flex cursor-pointer gap-3 rounded-[var(--radius-card)] border border-border p-4">
-                <input type="radio" value="KAPIDA_ODEME" {...register("odemeYontemi")} />
-                <span>
-                  <span className="block font-semibold">Kapıda ödeme</span>
-                  <span className="mt-1 block text-sm text-muted-foreground">
-                    Tutar teslimatta tahsil edilir. Sipariş şimdi ödenmiş olarak işaretlenmez.
-                  </span>
-                </span>
-              </label>
-              {paytrAktif && (
-                <label className="flex cursor-pointer gap-3 rounded-[var(--radius-card)] border border-border p-4">
-                  <input type="radio" value="PAYTR" {...register("odemeYontemi")} />
-                  <span>
-                    <span className="block font-semibold">Kredi / banka kartı</span>
-                    <span className="mt-1 block text-sm text-muted-foreground">
-                      PayTR altyapısı ile güvenli ödeme. Kart bilgisi bu sitede saklanmaz.
-                    </span>
-                  </span>
-                </label>
-              )}
+              <PaymentMethodOptions register={register} paytrAktif={paytrAktif} selected={odemeYontemi} />
               {odemeYontemi === "HAVALE_EFT" && (
                 <p className="text-sm text-muted-foreground">
                   Havale bilgisi mağaza tarafından iletilir. Bu ekranda kart numarası veya CVV alınmaz.
@@ -784,7 +852,7 @@ export function CheckoutView() {
             indirimTutar: 0,
           }))).map((item) => (
             <div key={`${item.firmaUrunId}-${item.varyantBilgisi}`} className="flex gap-3 text-sm">
-              <div className="relative size-14 shrink-0 overflow-hidden rounded-lg bg-secondary">
+              <div className="product-media-surface relative size-14 shrink-0 overflow-hidden rounded-lg">
                 {item.resim ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={item.resim} alt="" className="h-full w-full object-cover" />

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { ProductCard } from "@/components/product/product-card";
+import { ThemedProductGrid } from "@/components/catalog/themed-product-grid";
 import { ProductGridSkeleton } from "@/components/ui/skeleton-loaders";
 import { Button } from "@/components/ui/button";
 import { LABELS } from "@/config/constants";
@@ -95,19 +95,12 @@ export function InfiniteProductGrid({
 
   return (
     <div className="space-y-6">
-      <div
-        className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4 lg:gap-6"
-      >
-        {products.map((product) => (
-          <ProductCard
-            key={product.id}
-            product={product}
-            onAddToCart={onAddToCart}
-            showQuickActions={showQuickActions}
-            highlight={highlight}
-          />
-        ))}
-      </div>
+      <ThemedProductGrid
+        products={products}
+        onAddToCart={onAddToCart}
+        showQuickActions={showQuickActions}
+        highlight={highlight}
+      />
       {hasNextPage && <div ref={sentinelRef} data-infinite-sentinel="" className="h-px w-full" aria-hidden />}
       {isFetchingNextPage && (
         <p className="text-center text-sm text-muted-foreground" aria-live="polite">

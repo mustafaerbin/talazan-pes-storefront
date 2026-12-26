@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { resolveHomeBuilderFrameAncestors } from "./src/lib/home-builder-origins";
 
 function apiProxyBase(): string {
   const raw =
@@ -9,12 +10,26 @@ function apiProxyBase(): string {
 }
 
 const nextConfig: NextConfig = {
+  distDir: process.env.NEXT_DIST_DIR || ".next",
   output: "standalone",
   async rewrites() {
     return [
       {
         source: "/api/:path*",
         destination: `${apiProxyBase()}/:path*`,
+      },
+    ];
+  },
+  async headers() {
+    return [
+      {
+        source: "/embed/:path*",
+        headers: [
+          {
+            key: "Content-Security-Policy",
+            value: `frame-ancestors ${resolveHomeBuilderFrameAncestors()}`,
+          },
+        ],
       },
     ];
   },

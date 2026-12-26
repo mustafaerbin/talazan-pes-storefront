@@ -10,14 +10,26 @@ import { buildStoreMetadata } from "@/utils/seo";
 export async function generateMetadata({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string }>;
+  searchParams: Promise<{ q?: string; liste?: string }>;
 }) {
   const sp = await searchParams;
   const firmaId = await resolveFirmaId();
   const config = await getStoreConfig(firmaId).catch(() => null);
-  const q = sp.q ? `"${sp.q}"` : "";
+  const q = sp.q?.trim();
+  const liste = sp.liste;
+  const title = q
+    ? `${q} — arama sonuçları`
+    : liste === "yeni"
+      ? LABELS.newArrivals
+      : liste === "cok-satan"
+        ? LABELS.bestSellers
+        : liste === "indirimli"
+          ? LABELS.discountedProducts
+          : liste === "markalar"
+            ? LABELS.brands
+            : LABELS.allProducts;
   return await buildStoreMetadata(config, {
-    title: q ? `${q} - ${LABELS.search}` : LABELS.search,
+    title,
     path: "/ara",
   });
 }
@@ -26,7 +38,7 @@ export default function SearchPage() {
   return (
     <StoreLayoutShell>
       <Suspense fallback={<ProductGridSkeleton />}>
-        <ProductListing title={LABELS.search} />
+        <ProductListing />
       </Suspense>
     </StoreLayoutShell>
   );

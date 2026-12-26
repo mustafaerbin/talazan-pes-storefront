@@ -13,6 +13,8 @@ export const ROUTES = {
   about: "/hakkimizda",
   contact: "/iletisim",
   faq: "/sss",
+  orderTracking: "/siparis-takip",
+  helpCenter: "/yardim-merkezi",
   blog: "/blog",
   privacy: "/gizlilik",
   terms: "/kosullar",
@@ -23,7 +25,7 @@ export const ROUTES = {
 } as const;
 
 export const LABELS = {
-  appName: "Talazan Mağaza",
+  appName: "Mağaza",
   home: "Ana Sayfa",
   search: "Ara",
   searchPlaceholder: "Ürün veya kategori ara...",
@@ -70,7 +72,7 @@ export const LABELS = {
   inStockOnly: "Yalnız stoktakiler",
   brands: "Markalar",
   newArrivals: "Yeni Gelenler",
-  bestSellers: "Çok Satanlar",
+  bestSellers: "Öne Çıkan Ürünler",
   discountedProducts: "İndirimli Ürünler",
   trendingProducts: "Trend Ürünler",
   recommendedProducts: "Sizin İçin Önerilenler",
@@ -153,6 +155,8 @@ export const PAGE_SLUGS = {
   about: "hakkimizda",
   contact: "iletisim",
   faq: "sss",
+  orderTracking: "siparis-takip",
+  helpCenter: "yardim-merkezi",
   privacy: "gizlilik",
   terms: "kosullar",
   blog: "blog",
@@ -164,3 +168,4 @@ export const ORDERS_STORAGE_KEY = "talazan-site-orders";
 export const CHECKOUT_RESULT_KEY = "talazan-checkout-result";
 export const CHECKOUT_IDEMPOTENCY_KEY = "talazan-checkout-idempotency";
 export const CHECKOUT_GUEST_KEY = "talazan-checkout-guest";
+export const CHECKOUT_CART_SNAPSHOT_KEY = "talazan-checkout-cart-snapshot";

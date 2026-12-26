@@ -121,7 +121,7 @@ export function FavoritesDrawerBody({ onClose }: FavoritesDrawerBodyProps) {
                     <Link
                       href={ROUTES.product(product.slug ?? String(product.id))}
                       onClick={onClose}
-                      className="relative size-[72px] shrink-0 overflow-hidden rounded-xl bg-secondary"
+                      className="product-media-surface relative size-[72px] shrink-0 overflow-hidden rounded-xl"
                     >
                       {product.resim ? (
                         <Image src={product.resim} alt={product.isim} fill sizes="72px" className="object-cover" />
