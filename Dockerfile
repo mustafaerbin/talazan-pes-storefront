@@ -30,8 +30,8 @@ ENV NEXT_PUBLIC_HOME_BUILDER_PARENT_ORIGINS=$NEXT_PUBLIC_HOME_BUILDER_PARENT_ORI
 ENV HOME_BUILDER_FRAME_ANCESTORS=$HOME_BUILDER_FRAME_ANCESTORS
 RUN addgroup --system --gid 1001 nodejs && adduser --system --uid 1001 nextjs
 COPY --from=builder /app/public ./public
-COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
-COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
+COPY --from=builder --chown=nextjs:nodejs /app/.next-build/standalone ./
+COPY --from=builder --chown=nextjs:nodejs /app/.next-build/static ./.next-build/static
 USER nextjs
 EXPOSE 3000
 ENV PORT=3000
