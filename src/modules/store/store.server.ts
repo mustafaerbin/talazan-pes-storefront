@@ -1,3 +1,5 @@
+import { isAxiosError } from "axios";
+import { headers } from "next/headers";
 import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import { storeService } from "@/services/store.service";
@@ -53,35 +55,59 @@ function fallbackConfig(firmaId: number): StoreConfigDto {
   };
 }
 
+function logStoreApiFailure(operation: string) {
+  return (error: unknown): never => {
+    const status = isAxiosError(error) ? error.response?.status : undefined;
+    console.warn("[store:ssr] API request failed", { operation, status });
+    // Next also logs revalidation failures. Keep Axios request and response details out of that log.
+    throw new Error(`Store API request failed: ${operation}`);
+  };
+}
+
+const requestHost = cache(async () => {
+  const h = await headers();
+  const host = (h.get("x-talazan-verified-host") ?? h.get("x-forwarded-host") ?? h.get("host") ?? "")
+    .split(",")[0]
+    ?.trim()
+    .toLowerCase();
+  if (!host) throw new Error("Missing store host");
+  return host;
+});
+
 const loadStoreCategories = unstable_cache(
-  async (firmaId: number) => storeService.getCategories(firmaId),
+  async (host: string, firmaId: number) =>
+    storeService.getCategories(firmaId, host).catch(logStoreApiFailure("categories")),
   ["store-categories"],
   { revalidate: STORE_CACHE_TTL_SECONDS },
 );
 
 const loadStoreBrands = unstable_cache(
-  async (firmaId: number) => storeService.getBrands(firmaId),
+  async (host: string, firmaId: number) =>
+    storeService.getBrands(firmaId, host).catch(logStoreApiFailure("brands")),
   ["store-brands"],
   { revalidate: STORE_CACHE_TTL_SECONDS },
 );
 
 const loadFeaturedProducts = unstable_cache(
-  async (firmaId: number, limit: number) => storeService.getFeaturedProducts(firmaId, limit),
+  async (host: string, firmaId: number, limit: number) =>
+    storeService.getFeaturedProducts(firmaId, limit, host).catch(logStoreApiFailure("featured-products")),
   ["store-featured"],
   { revalidate: STORE_CACHE_TTL_SECONDS },
 );
 
 const loadHomeCatalog = unstable_cache(
-  async (firmaId: number) =>
+  async (host: string, firmaId: number) =>
     storeService
-      .getProducts(firmaId, { page: 0, size: 24, siralama: "id,desc" })
+      .getProducts(firmaId, { page: 0, size: 24, siralama: "id,desc" }, host)
+      .catch(logStoreApiFailure("home-catalog"))
       .then((result) => result.items),
   ["store-home-catalog"],
   { revalidate: STORE_CACHE_TTL_SECONDS },
 );
 
 const loadProductBySlug = unstable_cache(
-  async (firmaId: number, slug: string) => storeService.getProductBySlug(firmaId, slug),
+  async (host: string, firmaId: number, slug: string) =>
+    storeService.getProductBySlug(firmaId, slug, host).catch(logStoreApiFailure("product-by-slug")),
   ["store-product-slug"],
   { revalidate: STORE_CACHE_TTL_SECONDS },
 );
@@ -103,29 +129,29 @@ const loadFaviconDataUrl = unstable_cache(
 
 export const getStoreConfig = cache(async (firmaId?: number) => {
   const id = firmaId ?? (await resolveFirmaId());
-  return storeService.getConfig(id);
+  return storeService.getConfig(id).catch(logStoreApiFailure("config"));
 });
 
 export const getStoreCategories = cache(async (firmaId?: number) => {
   const id = firmaId ?? (await resolveFirmaId());
-  return loadStoreCategories(id);
+  return loadStoreCategories(await requestHost(), id);
 });
 
 export const getStoreBrands = cache(async (firmaId?: number) => {
   const id = firmaId ?? (await resolveFirmaId());
-  return loadStoreBrands(id);
+  return loadStoreBrands(await requestHost(), id);
 });
 
 export const getFeaturedProducts = cache(async (firmaId: number, limit = 16) => {
-  return loadFeaturedProducts(firmaId, limit);
+  return loadFeaturedProducts(await requestHost(), firmaId, limit);
 });
 
 export const getHomeCatalog = cache(async (firmaId: number) => {
-  return loadHomeCatalog(firmaId);
+  return loadHomeCatalog(await requestHost(), firmaId);
 });
 
 export const getProductBySlug = cache(async (firmaId: number, slug: string) => {
-  return loadProductBySlug(firmaId, slug);
+  return loadProductBySlug(await requestHost(), firmaId, slug);
 });
 
 export const getFaviconDataUrl = cache(async (src: string) => {
@@ -169,6 +195,7 @@ export async function loadHomepageSectionData(
     tasks.push(
       storeService
         .getHomepageReviews(firmaId, Math.min(24, limit))
+        .catch(logStoreApiFailure("homepage-reviews"))
         .then((rows) => {
           reviews = rows;
         })
@@ -191,6 +218,7 @@ export async function loadHomepageSectionData(
       tasks.push(
         storeService
           .getProductsByIds(firmaId, ids.slice(0, 24))
+          .catch(logStoreApiFailure("homepage-products-by-ids"))
           .then((items) => {
             productsBySection[section.id] = items.slice(0, limit);
           })
@@ -204,6 +232,7 @@ export async function loadHomepageSectionData(
         tasks.push(
           storeService
             .getProducts(firmaId, { kategoriId, page: 0, size: limit })
+            .catch(logStoreApiFailure("homepage-category-products"))
             .then((result) => {
               productsBySection[section.id] = result.items.slice(0, limit);
             })

@@ -66,7 +66,8 @@ apiClient.interceptors.request.use(async (config: InternalAxiosRequestConfig) =>
   if (auth?.accessToken) {
     config.headers.Authorization = `Bearer ${auth.accessToken}`;
   }
-  if (typeof window === "undefined") {
+  // Cached SSR loaders pass the host before entering unstable_cache.
+  if (typeof window === "undefined" && !config.headers.get("X-Talazan-Store-Host")) {
     try {
       const { headers } = await import("next/headers");
       const h = await headers();

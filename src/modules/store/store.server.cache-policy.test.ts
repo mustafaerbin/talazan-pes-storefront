@@ -15,25 +15,25 @@ test("mutable store config avoids cross-request unstable_cache", () => {
   assert.match(source, /storeService\.getConfig\(id\)/);
 });
 
-test("catalog loaders remain tenant-keyed via firmaId argument", () => {
-  assert.match(source, /loadStoreCategories = unstable_cache/);
-  assert.match(source, /async \(firmaId: number\)/);
+const tenantLoaders = [
+  "loadStoreCategories",
+  "loadStoreBrands",
+  "loadFeaturedProducts",
+  "loadHomeCatalog",
+  "loadProductBySlug",
+];
+
+test("store loaders key the cache by request host and firmaId", () => {
+  for (const loader of tenantLoaders) {
+    assert.match(source, new RegExp(`${loader} = unstable_cache\\(\\s+async \\(host: string, firmaId: number`));
+    assert.match(source, new RegExp(`${loader}\\(await requestHost\\(\\), (?:id|firmaId)`));
+  }
 });
 
-test("two firma ids cannot share the same React cache entry", () => {
-  const seen = new Map<number, string>();
-  const load = (firmaId: number) => {
-    const token = `${firmaId}-${Math.random()}`;
-    seen.set(firmaId, token);
-    return token;
-  };
-  const memo = (firmaId: number) => {
-    if (!seen.has(firmaId)) load(firmaId);
-    return seen.get(firmaId)!;
-  };
-  const a1 = memo(1);
-  const a2 = memo(1);
-  const b1 = memo(2);
-  assert.equal(a1, a2);
-  assert.notEqual(a1, b1);
+test("store loaders retain a 60-second revalidation interval", () => {
+  assert.match(source, /const STORE_CACHE_TTL_SECONDS = 60;/);
+  for (const loader of tenantLoaders) {
+    const callback = source.match(new RegExp(`${loader} = unstable_cache\\([\\s\\S]*?\\n\\);`));
+    assert.match(callback?.[0] ?? "", /revalidate: STORE_CACHE_TTL_SECONDS/);
+  }
 });

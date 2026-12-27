@@ -20,6 +20,10 @@ import type {
 
 const STORE_BASE = "/public/store";
 
+function storeHeaders(host?: string) {
+  return typeof window === "undefined" && host ? { Host: host, "X-Talazan-Store-Host": host } : undefined;
+}
+
 export const storeService = {
   async getConfig(firmaId: number): Promise<StoreConfigDto> {
     const { data } = await apiClient.get<AppResponse<StoreConfigDto>>(`${STORE_BASE}/config`, {
@@ -28,26 +32,29 @@ export const storeService = {
     return unwrapData(data);
   },
 
-  async getCategories(firmaId: number): Promise<FirmaKategoriDto[]> {
+  async getCategories(firmaId: number, ssrHost?: string): Promise<FirmaKategoriDto[]> {
     const { data } = await apiClient.get<AppPageResponse<FirmaKategoriDto[]>>(`${STORE_BASE}/categories`, {
+      headers: storeHeaders(ssrHost),
       params: { firmaId },
     });
     return unwrapList(data);
   },
 
-  async getBrands(firmaId: number): Promise<FirmaMarkaDto[]> {
+  async getBrands(firmaId: number, ssrHost?: string): Promise<FirmaMarkaDto[]> {
     const { data } = await apiClient.get<AppPageResponse<FirmaMarkaDto[]>>(`${STORE_BASE}/brands`, {
+      headers: storeHeaders(ssrHost),
       params: { firmaId },
     });
     return unwrapList(data);
   },
 
-  async getProducts(firmaId: number, filters: ProductFilters = {}): Promise<{
+  async getProducts(firmaId: number, filters: ProductFilters = {}, ssrHost?: string): Promise<{
     items: FirmaUrunDto[];
     pageInfo?: AppPageResponse<FirmaUrunDto[]>["pageInfo"];
   }> {
     const { page = 0, size = 12, ...rest } = filters;
     const { data } = await apiClient.get<AppPageResponse<FirmaUrunDto[]>>(`${STORE_BASE}/products`, {
+      headers: storeHeaders(ssrHost),
       params: {
         firmaId,
         page,
@@ -61,8 +68,9 @@ export const storeService = {
     };
   },
 
-  async getProductBySlug(firmaId: number, slug: string): Promise<FirmaUrunDto> {
+  async getProductBySlug(firmaId: number, slug: string, ssrHost?: string): Promise<FirmaUrunDto> {
     const { data } = await apiClient.get<AppResponse<FirmaUrunDto>>(`${STORE_BASE}/product/${slug}`, {
+      headers: storeHeaders(ssrHost),
       params: { firmaId },
     });
     return unwrapData(data);
@@ -83,8 +91,9 @@ export const storeService = {
     return unwrapList(data);
   },
 
-  async getFeaturedProducts(firmaId: number, limit = 10): Promise<FirmaUrunDto[]> {
+  async getFeaturedProducts(firmaId: number, limit = 10, ssrHost?: string): Promise<FirmaUrunDto[]> {
     const { data } = await apiClient.get<AppPageResponse<FirmaUrunDto[]>>(`${STORE_BASE}/products/featured`, {
+      headers: storeHeaders(ssrHost),
       params: { firmaId, limit },
     });
     return unwrapList(data);
